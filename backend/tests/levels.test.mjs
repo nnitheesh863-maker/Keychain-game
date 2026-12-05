@@ -52,3 +52,56 @@ function canReachPoint(visited, x, y) {
   for (let dc = -2; dc <= 2; dc++) {
     for (let dr = -2; dr <= 2; dr++) {
       if (visited.has(`${c + dc},${r + dr}`)) return true;
+    }
+  }
+  return false;
+}
+
+const manager = new LevelManager();
+assert.equal(manager.count(), 5, "Must have exactly 5 levels");
+
+for (const level of manager.getAll()) {
+  const dep = new DependencyEngine(level.dependencies);
+  assert.ok(dep.validateGraph(), `Level ${level.id} dependency graph invalid`);
+
+  const doorMgr = new DoorManager(level.doors, level.bridges, level.exit);
+  const collision = new CollisionSystem(450, 800, 18);
+
+  const posMap = new Map();
+  for (const k of level.keys) posMap.set(k.id, { x: k.x, y: k.y });
+  for (const l of level.locks) posMap.set(l.id, { x: l.x, y: l.y });
+  posMap.set(level.exit.id, { x: level.exit.x, y: level.exit.y });
+
+  let safety = 0;
+  while (!dep.isCompleted(level.exit.id) && safety < 30) {
+    safety += 1;
+    doorMgr.syncWithDependencies(dep);
+    for (const d of doorMgr.doors) if (d.open) d.openProgress = 1;
+    for (const b of doorMgr.bridges) if (b.active) b.activationProgress = 1;
+
+    const solids = [...level.walls, ...doorMgr.getSolidRects()];
+    const visited = findReachableCells(level.spawn.x, level.spawn.y, collision, solids);
+
+    const available = dep.getAvailableNodes();
+    const reachableAvail = available.find((n) => {
+      const p = posMap.get(n.id);
+      return p && canReachPoint(visited, p.x, p.y);
+    });
+
+    assert.ok(
+      reachableAvail,
+      `Level ${level.id} stalled! Available=${available.map((a) => a.id).join(",")} completed=${Array.from(dep.completed).join(",")}`,
+    );
+
+    const res = dep.complete(reachableAvail.id);
+    assert.ok(res.ok, `Failed completing ${reachableAvail.id} in Level ${level.id}`);
+  }
+
+  assert.ok(
+    dep.isCompleted(level.exit.id),
+    `Level ${level.id} did not reach EXIT`,
+  );
+  console.log(`PASS: Level ${level.id} (${level.name}) verified solvable & reachable`);
+}
+
+console.log("ALL 5 LEVELS SOLVABILITY VERIFIED");
