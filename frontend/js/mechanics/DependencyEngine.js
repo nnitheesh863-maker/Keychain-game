@@ -103,3 +103,107 @@ export class DependencyEngine {
       const labels = missing
         .map((id) => this.nodes.get(id)?.label || id)
         .join(" + ");
+      this.highlightBlocker(missing[0]);
+      return {
+        ok: false,
+        reason: `Dependency locked: requires ${labels} first.`,
+        missingIds: missing,
+        blockerLabel: labels,
+      };
+    }
+
+    if (!isAccessible) {
+      return {
+        ok: false,
+        reason: `${node.label} is blocked by a vault barrier.`,
+        missingIds: [],
+        blockerLabel: null,
+      };
+    }
+
+    return { ok: true, reason: "", missingIds: [], blockerLabel: null };
+  }
+
+  complete(nodeId) {
+    const check = this.canInteract(nodeId, true);
+    if (!check.ok) return check;
+    this.completed.add(nodeId);
+    this.discovered.add(nodeId);
+
+    for (const [id, node] of this.nodes.entries()) {
+      if (node.hiddenUntil.every((req) => this.completed.has(req))) {
+        this.discovered.add(id);
+      }
+    }
+
+    if (this.activeBlockerId === nodeId) {
+      this.activeBlockerId = null;
+      this.blockerTimer = 0;
+    }
+
+    return { ok: true, newlyRevealed: this.getAvailableNodes() };
+  }
+
+  highlightBlocker(nodeId) {
+    if (!nodeId) return;
+    this.activeBlockerId = nodeId;
+    this.blockerTimer = 1.6;
+  }
+
+  update(dt) {
+    if (this.blockerTimer > 0) {
+      this.blockerTimer = Math.max(0, this.blockerTimer - dt);
+      if (this.blockerTimer === 0) {
+        this.activeBlockerId = null;
+      }
+    }
+  }
+
+  getAvailableNodes() {
+    return this.order
+      .map((id) => this.nodes.get(id))
+      .filter((n) => this.getNodeState(n.id) === NODE_STATES.AVAILABLE);
+  }
+
+  getSnapshot() {
+    return this.order.map((id) => {
+      const node = this.nodes.get(id);
+      return {
+        ...node,
+        state: this.getNodeState(id),
+        isBlocker: this.activeBlockerId === id,
+      };
+    });
+  }
+
+  /**
+   * Static graph validation helper to ensure every level has a valid topological order.
+   */
+  validateGraph() {
+    const visited = new Set();
+    const visiting = new Set();
+    const hasCycle = (id) => {
+      if (visiting.has(id)) return true;
+      if (visited.has(id)) return false;
+      visiting.add(id);
+      const node = this.nodes.get(id);
+      if (!node) return false;
+      for (const req of [...node.requires, ...node.hiddenUntil]) {
+        if (!this.nodes.has(req)) {
+          throw new Error(`Missing dependency reference "${req}" on "${id}"`);
+        }
+        if (hasCycle(req)) return true;
+      }
+      visiting.delete(id);
+      visited.add(id);
+      return false;
+    };
+
+    for (const id of this.order) {
+      if (hasCycle(id)) {
+        throw new Error(`Dependency cycle detected involving "${id}"`);
+      }
+    }
+    return true;
+  }
+}
