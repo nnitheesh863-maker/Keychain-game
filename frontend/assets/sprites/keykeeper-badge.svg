@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="helmShell" x1="64" y1="14" x2="64" y2="62" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="65%" stop-color="#E7F0FF"/>
+      <stop offset="100%" stop-color="#B9CCE8"/>
+    </linearGradient>
+    <linearGradient id="armorBlue" x1="40" y1="54" x2="88" y2="112" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#4AC3FF"/>
+      <stop offset="50%" stop-color="#157AE8"/>
+      <stop offset="100%" stop-color="#0B4296"/>
+    </linearGradient>
+    <linearGradient id="orangeJet" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FF9B26"/>
+      <stop offset="100%" stop-color="#EE5400"/>
+    </linearGradient>
+    <radialGradient id="eyeBlue" cx="50%" cy="50%" r="55%">
+      <stop offset="0%" stop-color="#4CE3FF"/>
+      <stop offset="100%" stop-color="#0A7BFF"/>
+    </radialGradient>
+    <radialGradient id="coreOrb" cx="40%" cy="35%" r="60%">
+      <stop offset="0%" stop-color="#FFE680"/>
+      <stop offset="55%" stop-color="#FF8800"/>
+      <stop offset="100%" stop-color="#CC4400"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Ground shadow -->
+  <ellipse cx="64" cy="116" rx="34" ry="6.5" fill="#00E5FF" fill-opacity="0.18"/>
+
+  <!-- Twin Rocket Jetpack Boosters -->
+  <g>
+    <path d="M38 92L34 106L43 96Z" fill="#FF9800"/>
+    <path d="M90 92L94 106L85 96Z" fill="#FF9800"/>
+    <rect x="33" y="56" width="12" height="34" rx="6" fill="#F2F7FF" stroke="#18233E" stroke-width="2"/>
+    <path d="M33 65C33 56 45 56 45 65H33Z" fill="url(#orangeJet)"/>
+    <rect x="33" y="81" width="12" height="8" rx="2" fill="url(#orangeJet)"/>
+    <rect x="83" y="56" width="12" height="34" rx="6" fill="#F2F7FF" stroke="#18233E" stroke-width="2"/>
+    <path d="M83 65C83 56 95 56 95 65H83Z" fill="url(#orangeJet)"/>
+    <rect x="83" y="81" width="12" height="8" rx="2" fill="url(#orangeJet)"/>
+  </g>
+
+  <!-- Waving Left Arm & Hand -->
+  <g>
+    <path d="M44 64C34 65 29 58 25 50" stroke="#2D3954" stroke-width="9" stroke-linecap="round"/>
+    <path d="M31 59C27 56 25 52 24 49" stroke="url(#armorBlue)" stroke-width="11" stroke-linecap="round"/>
+    <circle cx="23" cy="46" r="7.5" fill="#2E3A54" stroke="#121A2E" stroke-width="2"/>
+    <path d="M17 43L15 37M20 40L20 34M24 40L25 34M28 43L31 38" stroke="#2E3A54" stroke-width="3.2" stroke-linecap="round"/>
+  </g>
+
+  <!-- Right Arm & Fist -->
+  <g>
+    <path d="M84 64C92 68 95 77 92 86" stroke="#2D3954" stroke-width="9" stroke-linecap="round"/>
