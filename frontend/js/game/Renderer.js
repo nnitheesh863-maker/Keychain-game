@@ -551,3 +551,555 @@ export class Renderer {
 
       // 2. Sculpted Collar Rings
       ctx.fillStyle = shaftGrad;
+      ctx.strokeStyle = palette.dark;
+      ctx.lineWidth = 0.7;
+      for (const cy of [-4.2, -1.9]) {
+        ctx.beginPath();
+        ctx.roundRect(-4.2, cy - 1, 8.4, 2.1, 1);
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      // 3. Cylindrical Shaft
+      ctx.fillStyle = shaftGrad;
+      ctx.beginPath();
+      ctx.roundRect(-2.3, -1, 4.6, 17, 2);
+      ctx.fill();
+
+      // Bottom pommel finial tip
+      ctx.beginPath();
+      ctx.roundRect(-3.4, 14.5, 6.8, 2.3, 1.1);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(0, 17.5, 1.8, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 4. Warded E-shaped Key Bit (bottom right)
+      ctx.fillStyle = metalGrad;
+      ctx.strokeStyle = palette.dark;
+      ctx.lineWidth = 0.7;
+      ctx.beginPath();
+      ctx.moveTo(2, 6.8);
+      ctx.lineTo(9.2, 6.8);
+      ctx.lineTo(9.2, 9.1);
+      ctx.lineTo(5.2, 9.1);
+      ctx.lineTo(5.2, 10.2);
+      ctx.lineTo(8.2, 10.2);
+      ctx.lineTo(8.2, 12.1);
+      ctx.lineTo(5.2, 12.1);
+      ctx.lineTo(5.2, 13.1);
+      ctx.lineTo(9.2, 13.1);
+      ctx.lineTo(9.2, 15.2);
+      ctx.lineTo(2, 15.2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Clear shadow before bright additive starburst
+      ctx.shadowBlur = 0;
+      ctx.shadowOffsetY = 0;
+
+      // 5. Radiant Starburst Core in Bow Center
+      const starPulse = 0.8 + 0.25 * Math.sin(time * 5 + key.phase);
+      const starR = (available ? 5.2 : 3.4) * starPulse;
+      ctx.fillStyle = palette.spec;
+      ctx.beginPath();
+      ctx.moveTo(0, -10.5 - starR);
+      ctx.lineTo(1.2, -10.5 - 1.2);
+      ctx.lineTo(starR, -10.5);
+      ctx.lineTo(1.2, -10.5 + 1.2);
+      ctx.lineTo(0, -10.5 + starR);
+      ctx.lineTo(-1.2, -10.5 + 1.2);
+      ctx.lineTo(-starR, -10.5);
+      ctx.lineTo(-1.2, -10.5 - 1.2);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.restore();
+
+      // Label badge cleanly below key
+      ctx.fillStyle = PALETTE.WHITE;
+      ctx.font = "700 9.5px 'Space Grotesk', sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(key.label, 0, 29 - bob);
+
+      if (key.nearby) {
+        ctx.strokeStyle = available ? PALETTE.EMERALD : PALETTE.CORAL;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(0, -bob, 23, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      ctx.restore();
+    }
+  }
+
+  _drawHazards(ctx, hazardManager, time) {
+    for (const h of hazardManager.hazards) {
+      if (h.type === "moving_laser") {
+        ctx.save();
+        // Outer beam glow
+        ctx.strokeStyle = "rgba(255, 77, 109, 0.35)";
+        ctx.lineWidth = 9;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(h.curX1, h.curY1);
+        ctx.lineTo(h.curX2, h.curY2);
+        ctx.stroke();
+
+        // Core laser
+        ctx.strokeStyle = PALETTE.CORAL;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(h.curX1, h.curY1);
+        ctx.lineTo(h.curX2, h.curY2);
+        ctx.stroke();
+
+        // Emitter nodes
+        ctx.fillStyle = "#24305E";
+        ctx.strokeStyle = PALETTE.CORAL;
+        ctx.lineWidth = 2;
+        for (const [ex, ey] of [
+          [h.curX1, h.curY1],
+          [h.curX2, h.curY2],
+        ]) {
+          ctx.beginPath();
+          ctx.arc(ex, ey, 5.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+        ctx.restore();
+      } else if (h.type === "rotating_beam") {
+        ctx.save();
+        ctx.strokeStyle = "rgba(255, 77, 109, 0.32)";
+        ctx.lineWidth = 10;
+        ctx.beginPath();
+        ctx.moveTo(h.cx, h.cy);
+        ctx.lineTo(h.endX, h.endY);
+        ctx.stroke();
+
+        ctx.strokeStyle = PALETTE.CORAL;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(h.cx, h.cy);
+        ctx.lineTo(h.endX, h.endY);
+        ctx.stroke();
+
+        ctx.fillStyle = "#1D154A";
+        ctx.strokeStyle = PALETTE.CORAL;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(h.cx, h.cy, 9, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      } else if (h.type === "timed_barrier") {
+        ctx.save();
+        if (h.state === "active") {
+          ctx.fillStyle = "rgba(255, 77, 109, 0.34)";
+          ctx.strokeStyle = PALETTE.CORAL;
+          ctx.lineWidth = 2;
+          ctx.fillRect(h.x, h.y, h.w, h.h);
+          ctx.strokeRect(h.x, h.y, h.w, h.h);
+        } else if (h.state === "warning") {
+          const blink = Math.sin(time * 24) > 0 ? 0.55 : 0.2;
+          ctx.fillStyle = `rgba(255, 179, 0, ${blink * 0.45})`;
+          ctx.strokeStyle = PALETTE.AMBER;
+          ctx.lineWidth = 1.6;
+          ctx.setLineDash([5, 4]);
+          ctx.fillRect(h.x, h.y, h.w, h.h);
+          ctx.strokeRect(h.x, h.y, h.w, h.h);
+        } else {
+          ctx.strokeStyle = "rgba(0, 229, 255, 0.22)";
+          ctx.lineWidth = 1;
+          ctx.setLineDash([4, 6]);
+          ctx.strokeRect(h.x, h.y, h.w, h.h);
+        }
+        ctx.restore();
+      } else if (h.type === "sentinel") {
+        ctx.save();
+        ctx.translate(h.x, h.y);
+        const r = h.radius || 14;
+        const color = h.aiState === "ALERT" ? PALETTE.CORAL : "#FF8A65";
+
+        // Shadow
+        ctx.fillStyle = "rgba(0,0,0,0.45)";
+        ctx.beginPath();
+        ctx.ellipse(0, r + 2, r * 0.85, 5, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Drone chassis
+        ctx.rotate(h.facing);
+        ctx.fillStyle = "#1A183B";
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Eye visor
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.arc(r * 0.45, 0, 4.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      } else if (h.type === "scanner") {
+        ctx.save();
+        const range = h.range || 90;
+        const half = h.coneHalfAngle || 0.32;
+        ctx.fillStyle = "rgba(255, 77, 109, 0.18)";
+        ctx.strokeStyle = "rgba(255, 77, 109, 0.5)";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(h.cx, h.cy);
+        ctx.arc(h.cx, h.cy, range, h.angle - half, h.angle + half);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "#1A2248";
+        ctx.strokeStyle = PALETTE.CORAL;
+        ctx.beginPath();
+        ctx.arc(h.cx, h.cy, 7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+  }
+
+  _drawKeykeeper(ctx, player, time) {
+    ctx.save();
+    ctx.translate(player.x, player.y);
+
+    // Blink during invulnerability frames
+    if (player.invulnTimer > 0 && Math.floor(player.invulnTimer * 14) % 2 === 0) {
+      ctx.globalAlpha = 0.45;
+    }
+
+    const state = player.animState;
+    const t = player.animTime;
+    const facingRight = player.facingX >= -0.05;
+    const dir = facingRight ? 1 : -1;
+
+    // Animation kinematics
+    let bobY = Math.sin(time * 3.4) * 1.3;
+    let stride = 0;
+    let armSwing = 0;
+    let bodyTilt = 0;
+    let scaleY = 1;
+    let jetFlame = 0.55 + Math.sin(time * 22) * 0.2;
+    let eyeColor = "#14B8FF";
+    let mood = "happy"; // happy | focus | shock | off
+
+    if (state === "walk") {
+      stride = Math.sin(t * 14) * 5.2;
+      armSwing = Math.cos(t * 14) * 4.2;
+      bobY = Math.abs(Math.sin(t * 14)) * -2.2;
+      jetFlame = 0.75 + Math.sin(time * 26) * 0.2;
+    } else if (state === "run") {
+      stride = Math.sin(t * 21) * 7.5;
+      armSwing = Math.cos(t * 21) * 6;
+      bobY = Math.abs(Math.sin(t * 21)) * -3.5;
+      bodyTilt = dir * 0.09;
+      jetFlame = 1.25 + Math.sin(time * 34) * 0.25;
+      mood = "focus";
+    } else if (state === "collect") {
+      bobY = -Math.sin(Math.min(1, t / 0.4) * Math.PI) * 8.5;
+      armSwing = -8;
+      jetFlame = 1.15;
+      eyeColor = PALETTE.GOLD;
+    } else if (state === "unlock") {
+      armSwing = -6;
+      eyeColor = PALETTE.EMERALD;
+    } else if (state === "wrongKey") {
+      bodyTilt = Math.sin(t * 36) * 0.16;
+      eyeColor = PALETTE.MAGENTA;
+      mood = "shock";
+    } else if (state === "damage") {
+      bodyTilt = -dir * 0.22;
+      eyeColor = PALETTE.CORAL;
+      mood = "shock";
+      jetFlame = 0.2;
+    } else if (state === "victory") {
+      bobY = -Math.abs(Math.sin(t * 7)) * 9;
+      armSwing = -9;
+      jetFlame = 1.35 + Math.sin(time * 30) * 0.25;
+      eyeColor = "#2DE0FF";
+    } else if (state === "defeat") {
+      scaleY = 0.86;
+      bobY = 4;
+      eyeColor = PALETTE.CORAL;
+      mood = "off";
+      jetFlame = 0;
+    }
+
+    // Ground glow shadow
+    ctx.fillStyle = "rgba(0, 229, 255, 0.2)";
+    ctx.beginPath();
+    ctx.ellipse(0, 18, 14, 4.8, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.translate(0, bobY);
+    ctx.rotate(bodyTilt);
+    ctx.scale(1, scaleY);
+
+    // 1. Twin Orange/White Rocket Jetpack Boosters (behind torso)
+    for (const side of [-1, 1]) {
+      const jx = side * 9.5;
+      // Thruster flame
+      if (jetFlame > 0.05) {
+        const flameH = 7 * jetFlame;
+        const flameGrad = ctx.createLinearGradient(jx, 5, jx, 5 + flameH);
+        flameGrad.addColorStop(0, "#FFF5B8");
+        flameGrad.addColorStop(0.5, "#FF9100");
+        flameGrad.addColorStop(1, "rgba(255, 77, 0, 0)");
+        ctx.fillStyle = flameGrad;
+        ctx.beginPath();
+        ctx.moveTo(jx - 2.6, 5);
+        ctx.quadraticCurveTo(jx, 5 + flameH + 2, jx + 2.6, 5);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // Booster body
+      ctx.fillStyle = "#EBF3FF";
+      ctx.strokeStyle = "#1B2748";
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.roundRect(jx - 3, -7, 6, 12, 3);
+      ctx.fill();
+      ctx.stroke();
+
+      // Orange nosecone & fin trim
+      ctx.fillStyle = "#FF6E1A";
+      ctx.beginPath();
+      ctx.arc(jx, -7, 3, Math.PI, 0);
+      ctx.fill();
+      ctx.fillRect(jx - 3, 1.5, 6, 3);
+    }
+
+    // 2. Articulated Legs & Glossy Blue/White Boots with Knee Guards
+    for (const [idx, side] of [
+      [0, -1],
+      [1, 1],
+    ]) {
+      const legY = idx === 0 ? stride * 0.42 : -stride * 0.42;
+      const lx = side * 4.8;
+
+      // Dark slate joint thigh
+      ctx.fillStyle = "#2A354D";
+      ctx.strokeStyle = "#101626";
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.roundRect(lx - 2.6, 5 + legY * 0.5, 5.2, 6, 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Blue/white boot
+      const bootGrad = ctx.createLinearGradient(lx - 4, 9, lx + 4, 17);
+      bootGrad.addColorStop(0, "#38B6FF");
+      bootGrad.addColorStop(1, "#0B5ED7");
+      ctx.fillStyle = bootGrad;
+      ctx.strokeStyle = "#0F172A";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.roundRect(lx - 3.8, 9 + legY * 0.65, 7.6, 7.5, 3.2);
+      ctx.fill();
+      ctx.stroke();
+
+      // White knee plate
+      ctx.fillStyle = "#F4F8FF";
+      ctx.beginPath();
+      ctx.roundRect(lx - 2.2, 7.5 + legY * 0.6, 4.4, 3.2, 1.2);
+      ctx.fill();
+
+      // Dark boot sole
+      ctx.fillStyle = "#1B2336";
+      ctx.fillRect(lx - 3.6, 14.8 + legY * 0.65, 7.2, 2.2);
+    }
+
+    // 3. Glossy Cobalt-Blue & White Armored Torso + Orange Core
+    const torsoGrad = ctx.createLinearGradient(-9, -6, 9, 9);
+    torsoGrad.addColorStop(0, "#43B9FF");
+    torsoGrad.addColorStop(0.55, "#1572E8");
+    torsoGrad.addColorStop(1, "#0C429C");
+    ctx.fillStyle = torsoGrad;
+    ctx.strokeStyle = "#0E162B";
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.roundRect(-8.5, -5.5, 17, 14.5, 5.5);
+    ctx.fill();
+    ctx.stroke();
+
+    // White chest collar trim
+    ctx.fillStyle = "#F2F7FF";
+    ctx.beginPath();
+    ctx.roundRect(-6.5, -5.2, 13, 3.5, 2);
+    ctx.fill();
+
+    // Glowing Orange Energy Core Badge
+    ctx.fillStyle = "#FFF4D1";
+    ctx.beginPath();
+    ctx.arc(0, 1.4, 3.4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#FF7A00";
+    ctx.beginPath();
+    ctx.arc(0, 1.4, 2.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "rgba(255,255,255,0.8)";
+    ctx.beginPath();
+    ctx.arc(-0.8, 0.6, 0.8, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 4. Articulated Arms & Blue/White Gauntlet Hands
+    for (const [idx, side] of [
+      [0, -1],
+      [1, 1],
+    ]) {
+      const aY = idx === 0 ? armSwing : -armSwing;
+      const ax = side * 10.5;
+      // Shoulder pad
+      ctx.fillStyle = "#1E88F5";
+      ctx.strokeStyle = "#0F172A";
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.arc(ax, -2.5 + aY * 0.4, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Gauntlet forearm & hand
+      ctx.fillStyle = "#29344D";
+      ctx.beginPath();
+      ctx.arc(ax + side * 0.5, 3 + aY, 3.3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    // 5. Twin Antennas + Side Ear Pods
+    for (const side of [-1, 1]) {
+      // Antenna stalk
+      ctx.strokeStyle = "#3A4664";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(side * 10.5, -15);
+      ctx.lineTo(side * 12.2, -23.5);
+      ctx.stroke();
+
+      // Glowing orange antenna tip
+      ctx.fillStyle = "#FF7A00";
+      ctx.strokeStyle = "#1B2338";
+      ctx.lineWidth = 0.8;
+      ctx.beginPath();
+      ctx.arc(side * 12.2, -24, 2.3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Side ear pod (blue outer, orange cap)
+      ctx.fillStyle = "#157CEB";
+      ctx.beginPath();
+      ctx.roundRect(side * 10.2 - 2.2, -16.5, 4.4, 7.5, 2.2);
+      ctx.fill();
+      ctx.fillStyle = "#FF7A00";
+      ctx.beginPath();
+      ctx.arc(side * 12, -12.8, 1.8, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 6. Rounded Glossy White & Sky-Blue Helmet
+    const helmGrad = ctx.createLinearGradient(0, -23, 0, -4);
+    helmGrad.addColorStop(0, "#FFFFFF");
+    helmGrad.addColorStop(0.6, "#E4EEFF");
+    helmGrad.addColorStop(1, "#B8CCE8");
+    ctx.fillStyle = helmGrad;
+    ctx.strokeStyle = "#121B33";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.roundRect(-12, -22.5, 24, 18, 9);
+    ctx.fill();
+    ctx.stroke();
+
+    // Blue helmet crown accents
+    ctx.fillStyle = "#1E88F5";
+    ctx.beginPath();
+    ctx.roundRect(-7.5, -22.2, 4.5, 3.2, 1.5);
+    ctx.roundRect(3, -22.2, 4.5, 3.2, 1.5);
+    ctx.fill();
+
+    // Dark Curved Visor Screen
+    ctx.fillStyle = "#081022";
+    ctx.beginPath();
+    ctx.roundRect(-9.2 + dir * 0.8, -18.2, 18.4, 10.2, 5.2);
+    ctx.fill();
+
+    // Expressive Glowing Cyan/Blue Eyes inside Visor
+    const blink = mood === "happy" && Math.sin(time * 1.8) > 0.96;
+    const eyeY = -13.6;
+    const exL = -3.8 + dir * 1.1;
+    const exR = 3.8 + dir * 1.1;
+
+    if (mood === "off" || blink) {
+      ctx.strokeStyle = eyeColor;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(exL - 2.2, eyeY);
+      ctx.lineTo(exL + 2.2, eyeY);
+      ctx.moveTo(exR - 2.2, eyeY);
+      ctx.lineTo(exR + 2.2, eyeY);
+      ctx.stroke();
+    } else {
+      for (const ex of [exL, exR]) {
+        ctx.fillStyle = eyeColor;
+        ctx.beginPath();
+        ctx.ellipse(ex, eyeY, 2.6, 3.1, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#050B18";
+        ctx.beginPath();
+        ctx.arc(ex + dir * 0.4, eyeY, 1.3, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#FFFFFF";
+        ctx.beginPath();
+        ctx.arc(ex - 0.7, eyeY - 1.1, 0.9, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // Friendly Mouth Expression on Lower White Chin Plate
+    if (mood === "happy" || mood === "focus") {
+      ctx.fillStyle = "#0C152B";
+      ctx.beginPath();
+      ctx.arc(dir * 0.8, -7.8, 2.3, 0, Math.PI);
+      ctx.fill();
+      ctx.fillStyle = "#FF5C77";
+      ctx.beginPath();
+      ctx.arc(dir * 0.8, -7.2, 1.2, 0, Math.PI);
+      ctx.fill();
+    } else if (mood === "shock") {
+      ctx.fillStyle = "#0C152B";
+      ctx.beginPath();
+      ctx.arc(dir * 0.8, -7.2, 1.6, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.restore();
+  }
+
+  _drawVaultVignette(ctx) {
+    const grad = ctx.createRadialGradient(
+      this.worldWidth / 2,
+      this.worldHeight / 2,
+      this.worldWidth * 0.35,
+      this.worldWidth / 2,
+      this.worldHeight / 2,
+      this.worldHeight * 0.68,
+    );
+    grad.addColorStop(0, "rgba(0, 0, 0, 0)");
+    grad.addColorStop(1, "rgba(3, 5, 14, 0.42)");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, this.worldWidth, this.worldHeight);
+  }
+}
