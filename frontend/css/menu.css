@@ -1,0 +1,269 @@
+/* ============================================================
+   G0015 - KEY CHAIN | Main Menu, Profile & Leaderboard Views
+   ============================================================ */
+
+.menu-shell {
+  position: relative;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding: calc(16px + var(--safe-top)) 16px calc(28px + var(--safe-bottom));
+  gap: 18px;
+}
+
+.ambient-bg-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.7;
+}
+
+.menu-container {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 980px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* Top Bar */
+.top-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+}
+
+.brand-mark {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.brand-mark img {
+  width: 34px;
+  height: 34px;
+}
+
+.brand-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--text-primary);
+}
+
+.brand-sub {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Hero Vault Card */
+.hero-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 18px;
+  align-items: stretch;
+}
+
+.hero-card {
+  padding: 26px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 20px;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-logo-wrap {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.hero-emblem {
+  width: 68px;
+  height: 68px;
+  flex-shrink: 0;
+  border-radius: 18px;
+  background: radial-gradient(circle at 35% 35%, rgba(0, 229, 255, 0.25), rgba(29, 21, 74, 0.85));
+  border: 1px solid rgba(0, 229, 255, 0.38);
+  display: grid;
+  place-items: center;
+}
+
+.hero-emblem img {
+  width: 52px;
+  height: 52px;
+}
+
+.game-logo-text {
+  font-size: clamp(2rem, 4.5vw, 3rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  background: linear-gradient(120deg, #f4f7ff 15%, #00e5ff 55%, #ffd54f 95%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.tagline {
+  font-size: 1rem;
+  color: var(--text-secondary);
+  max-width: 50ch;
+}
+
+.chain-preview {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: rgba(6, 10, 24, 0.65);
+  border: 1px solid rgba(0, 229, 255, 0.16);
+}
+
+.chain-chip {
+  padding: 5px 10px;
+  border-radius: 9px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  font-family: var(--font-display);
+}
+
+.chain-chip.key {
+  background: rgba(255, 179, 0, 0.14);
+  border: 1px solid rgba(255, 179, 0, 0.45);
+  color: var(--gold-highlight);
+}
+
+.chain-chip.lock {
+  background: rgba(224, 64, 251, 0.14);
+  border: 1px solid rgba(224, 64, 251, 0.45);
+  color: #f3a8ff;
+}
+
+.chain-chip.exit {
+  background: rgba(0, 230, 118, 0.14);
+  border: 1px solid rgba(0, 230, 118, 0.45);
+  color: var(--emerald-unlocked);
+}
+
+.chain-arrow {
+  color: var(--cyan-active);
+  font-weight: 700;
+}
+
+.hero-cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* Player Summary Card */
+.summary-card {
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.profile-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.avatar-badge {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #1d154a, #111836);
+  border: 1px solid var(--border-strong);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.avatar-badge img {
+  width: 44px;
+  height: 44px;
+}
+
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.stat-box {
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: rgba(6, 10, 24, 0.58);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.stat-value {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--cyan-active);
+}
+
+.stat-label {
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+}
+
+.audio-quick-row {
+  display: flex;
+  gap: 8px;
+}
+
+.audio-quick-row .btn {
+  flex: 1;
+  min-height: 42px;
+  font-size: 0.85rem;
+}
+
+/* Level Selector */
+.levels-panel {
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.levels-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.level-card {
+  position: relative;
