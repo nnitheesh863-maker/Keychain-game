@@ -51,3 +51,55 @@
   <!-- Right Arm & Fist -->
   <g>
     <path d="M84 64C92 68 95 77 92 86" stroke="#2D3954" stroke-width="9" stroke-linecap="round"/>
+    <rect x="83" y="72" width="12" height="14" rx="5" fill="url(#armorBlue)" stroke="#121A2E" stroke-width="2"/>
+    <circle cx="89" cy="89" r="7" fill="#2E3A54" stroke="#121A2E" stroke-width="2"/>
+  </g>
+
+  <!-- Legs & Armored Boots -->
+  <rect x="48" y="88" width="11" height="14" rx="4" fill="#2B364E" stroke="#121A2E" stroke-width="2"/>
+  <rect x="69" y="88" width="11" height="14" rx="4" fill="#2B364E" stroke="#121A2E" stroke-width="2"/>
+  <path d="M42 108C42 100 47 96 54 96C60 96 61 101 61 108V113H42V108Z" fill="url(#armorBlue)" stroke="#121A2E" stroke-width="2"/>
+  <path d="M67 108C67 101 68 96 74 96C81 96 86 100 86 108V113H67V108Z" fill="url(#armorBlue)" stroke="#121A2E" stroke-width="2"/>
+  <rect x="49" y="92" width="9" height="8" rx="3" fill="#F4F8FF" stroke="#121A2E" stroke-width="1.6"/>
+  <rect x="70" y="92" width="9" height="8" rx="3" fill="#F4F8FF" stroke="#121A2E" stroke-width="1.6"/>
+  <rect x="41" y="111" width="21" height="4" rx="2" fill="#1C2438"/>
+  <rect x="66" y="111" width="21" height="4" rx="2" fill="#1C2438"/>
+
+  <!-- Torso Armor + Glowing Orange Core -->
+  <rect x="44" y="57" width="40" height="33" rx="13" fill="url(#armorBlue)" stroke="#121A2E" stroke-width="2.2"/>
+  <path d="M49 59H79L75 66H53L49 59Z" fill="#F4F8FF"/>
+  <rect x="55" y="76" width="18" height="8" rx="4" fill="#E6EFFC"/>
+  <circle cx="64" cy="69" r="6.5" fill="#FFF3C4" stroke="#121A2E" stroke-width="1.6"/>
+  <circle cx="64" cy="69" r="4.8" fill="url(#coreOrb)"/>
+
+  <!-- Twin Antennas -->
+  <path d="M36 28L31 14" stroke="#394664" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="30" cy="12" r="4" fill="url(#orangeJet)" stroke="#121A2E" stroke-width="1.5"/>
+  <path d="M92 28L97 14" stroke="#394664" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="98" cy="12" r="4" fill="url(#orangeJet)" stroke="#121A2E" stroke-width="1.5"/>
+
+  <!-- Side Ear Pods -->
+  <rect x="26" y="29" width="10" height="20" rx="5" fill="#1B82EB" stroke="#121A2E" stroke-width="1.8"/>
+  <circle cx="29" cy="39" r="3.5" fill="url(#orangeJet)"/>
+  <rect x="92" y="29" width="10" height="20" rx="5" fill="#1B82EB" stroke="#121A2E" stroke-width="1.8"/>
+  <circle cx="99" cy="39" r="3.5" fill="url(#orangeJet)"/>
+
+  <!-- Glossy Helmet -->
+  <rect x="31" y="16" width="66" height="45" rx="22" fill="url(#helmShell)" stroke="#121A2E" stroke-width="2.4"/>
+  <path d="M43 19C48 16.8 54 16.5 56 19L53 25H44L43 19Z" fill="#1E88F5"/>
+  <path d="M85 19C80 16.8 74 16.5 72 19L75 25H84L85 19Z" fill="#1E88F5"/>
+
+  <!-- Dark Visor Screen + Expressive Blue Eyes -->
+  <rect x="38" y="26" width="52" height="26" rx="13" fill="#081022"/>
+  <ellipse cx="52" cy="38" rx="6.5" ry="7.8" fill="url(#eyeBlue)"/>
+  <circle cx="53.5" cy="38" r="3.6" fill="#060B18"/>
+  <circle cx="50" cy="34.5" r="2.2" fill="#FFFFFF"/>
+
+  <ellipse cx="76" cy="38" rx="6.5" ry="7.8" fill="url(#eyeBlue)"/>
+  <circle cx="74.5" cy="38" r="3.6" fill="#060B18"/>
+  <circle cx="72" cy="34.5" r="2.2" fill="#FFFFFF"/>
+
+  <!-- Happy Smile -->
+  <path d="M57 52C58.5 56.5 69.5 56.5 71 52H57Z" fill="#10182E"/>
+  <path d="M60 54.2C61.5 56.2 66.5 56.2 68 54.2C66.5 53 61.5 53 60 54.2Z" fill="#FF5A78"/>
+</svg>
