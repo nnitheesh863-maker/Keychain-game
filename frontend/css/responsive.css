@@ -1,0 +1,41 @@
+/* ============================================================
+   G0015 - KEY CHAIN | Responsive Breakpoints (Mobile -> 1080p)
+   ============================================================ */
+
+@media (max-width: 1024px) {
+  .hero-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .levels-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .game-shell {
+    grid-template-columns: 1fr;
+    padding: var(--safe-top) 0 var(--safe-bottom) 0;
+  }
+
+  .side-rail {
+    display: none;
+  }
+
+  .stage-wrapper {
+    height: min(100dvh - var(--safe-top) - var(--safe-bottom), calc(100vw * 16 / 9));
+    width: min(100vw, calc((100dvh - var(--safe-top) - var(--safe-bottom)) * 9 / 16));
+    max-width: 100vw;
+    border-radius: 0;
+    border-left: none;
+    border-right: none;
+  }
+}
+
+@media (min-width: 1025px) {
+  .mobile-controls {
+    opacity: 0.25;
+    transition: opacity 200ms ease;
+  }
+
+  .mobile-controls:hover {
+    opacity: 0.9;
+  }
