@@ -60,3 +60,64 @@ export class Player {
     this.vx = (dx / len) * 210;
     this.vy = (dy / len) * 210;
     return true;
+  }
+
+  triggerWrongKey(sourceX, sourceY) {
+    if (this.wrongCooldown > 0) return false;
+    this.wrongCooldown = 0.65;
+    this.triggerAnim("wrongKey", 0.45);
+    const dx = this.x - sourceX;
+    const dy = this.y - sourceY;
+    const len = Math.hypot(dx, dy) || 1;
+    this.vx = (dx / len) * 145;
+    this.vy = (dy / len) * 145;
+    return true;
+  }
+
+  update(dt, inputMove) {
+    this.animTime += dt;
+    if (this.invulnTimer > 0) this.invulnTimer = Math.max(0, this.invulnTimer - dt);
+    if (this.wrongCooldown > 0) this.wrongCooldown = Math.max(0, this.wrongCooldown - dt);
+    if (this.actionLockTimer > 0) {
+      this.actionLockTimer = Math.max(0, this.actionLockTimer - dt);
+    }
+
+    const { x: ix, y: iy, sprinting } = inputMove;
+    const hasInput = Math.hypot(ix, iy) > 0.05;
+    const maxSpd = sprinting ? this.runSpeed : this.walkSpeed;
+
+    if (hasInput) {
+      this.vx += ix * this.accel * dt;
+      this.vy += iy * this.accel * dt;
+      const spd = Math.hypot(this.vx, this.vy);
+      if (spd > maxSpd) {
+        this.vx = (this.vx / spd) * maxSpd;
+        this.vy = (this.vy / spd) * maxSpd;
+      }
+      this.facingX = ix;
+      this.facingY = iy;
+    } else {
+      const damping = Math.exp(-this.friction * dt);
+      this.vx *= damping;
+      this.vy *= damping;
+      if (Math.hypot(this.vx, this.vy) < 4) {
+        this.vx = 0;
+        this.vy = 0;
+      }
+    }
+
+    this.x += this.vx * dt;
+    this.y += this.vy * dt;
+
+    if (this.actionLockTimer <= 0 && this.animState !== "victory" && this.animState !== "defeat") {
+      const speed = Math.hypot(this.vx, this.vy);
+      if (speed > this.walkSpeed * 1.08) {
+        this.animState = "run";
+      } else if (speed > 18) {
+        this.animState = "walk";
+      } else {
+        this.animState = "idle";
+      }
+    }
+  }
+}
