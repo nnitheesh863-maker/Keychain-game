@@ -1,0 +1,54 @@
+// ============================================================
+// G0015 - KEY CHAIN | Socket.IO Real-Time Client Service
+// ============================================================
+
+import { CONFIG } from "../config.js";
+import { getAuthToken } from "./api.js";
+
+class SocketService {
+  constructor() {
+    this.socket = null;
+    this.connected = false;
+    this.listeners = new Map();
+  }
+
+  connect(playerInfo = null) {
+    if (typeof window === "undefined" || typeof window.io !== "function") {
+      return null;
+    }
+    if (this.socket) {
+      if (playerInfo) {
+        this.emit("player:join", playerInfo);
+      }
+      return this.socket;
+    }
+
+    const token = getAuthToken();
+    this.socket = window.io(CONFIG.SOCKET_URL, {
+      transports: ["websocket", "polling"],
+      reconnectionAttempts: 4,
+      reconnectionDelay: 1500,
+      timeout: 4500,
+      auth: token ? { token } : undefined,
+    });
+
+    this.socket.on("connect", () => {
+      this.connected = true;
+      this._dispatch("connection", { connected: true });
+      if (playerInfo) {
+        this.emit("player:join", playerInfo);
+      }
+    });
+
+    this.socket.on("disconnect", () => {
+      this.connected = false;
+      this._dispatch("connection", { connected: false });
+    });
+
+    this.socket.on("connect_error", () => {
+      this.connected = false;
+      this._dispatch("connection", { connected: false });
+    });
+
+    for (const evt of [
+      "player:online",
