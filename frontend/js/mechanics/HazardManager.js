@@ -122,3 +122,127 @@ export class HazardManager {
         if (h.timer < activeDur) {
           h.state = "active";
           h.active = true;
+          if (circleRectIntersects(player.x, player.y, player.radius - 2, h)) {
+            hitHazard = h;
+          }
+        } else if (h.timer >= period - warnDur) {
+          h.state = "warning";
+          h.active = false;
+        } else {
+          h.state = "off";
+          h.active = false;
+        }
+      } else if (h.type === "sentinel") {
+        this._updateSentinelFSM(h, dt, player);
+        if (distance(player.x, player.y, h.x, h.y) <= player.radius + (h.radius || 14)) {
+          hitHazard = h;
+        }
+      } else if (h.type === "collapsing_tile") {
+        const onTile = circleRectIntersects(
+          player.x,
+          player.y,
+          player.radius * 0.65,
+          h,
+        );
+
+        if (h.tileState === "solid") {
+          h.active = false;
+          if (onTile) {
+            h.tileState = "cracking";
+            h.stateTimer = h.crackDuration;
+          }
+        } else if (h.tileState === "cracking") {
+          h.stateTimer -= dt;
+          if (h.stateTimer <= 0) {
+            h.tileState = "collapsed";
+            h.stateTimer = h.respawnDuration;
+            h.active = true;
+          }
+        } else if (h.tileState === "collapsed") {
+          h.stateTimer -= dt;
+          if (onTile) {
+            hitHazard = h;
+          }
+          if (h.stateTimer <= 0) {
+            h.tileState = "solid";
+            h.active = false;
+          }
+        }
+      } else if (h.type === "scanner") {
+        h.angle += dt * (h.angularSpeed || 1.0);
+        const dist = distance(player.x, player.y, h.cx, h.cy);
+        if (dist <= (h.range || 90) && dist > 10) {
+          const angleToPlayer = Math.atan2(player.y - h.cy, player.x - h.cx);
+          let diff = Math.atan2(
+            Math.sin(angleToPlayer - h.angle),
+            Math.cos(angleToPlayer - h.angle),
+          );
+          if (Math.abs(diff) <= (h.coneHalfAngle || 0.32)) {
+            hitHazard = h;
+          }
+        }
+      }
+    }
+
+    return hitHazard;
+  }
+
+  // Layered Perceive -> Decide -> Steer FSM for mechanical sentinels (per game-ai skill)
+  _updateSentinelFSM(s, dt, player) {
+    const waypoints = s.waypoints;
+    if (!waypoints || waypoints.length === 0) return;
+
+    const sightRadius = s.detectRadius || 95;
+    const giveUpRadius = sightRadius * 1.45;
+    const distToPlayer = distance(s.x, s.y, player.x, player.y);
+
+    // Perceive + Decide with hysteresis
+    if (s.aiState === "PATROL" && distToPlayer <= sightRadius) {
+      s.aiState = "ALERT";
+      s.alertTimer = 0.25; // Fair reaction delay before surge
+    } else if (s.aiState === "ALERT" && distToPlayer > giveUpRadius) {
+      s.aiState = "RETURN";
+    }
+
+    let targetX = waypoints[s.wpIndex].x;
+    let targetY = waypoints[s.wpIndex].y;
+    let moveSpeed = s.speed || 78;
+
+    if (s.aiState === "ALERT") {
+      if (s.alertTimer > 0) {
+        s.alertTimer -= dt;
+        moveSpeed *= 0.35;
+      } else {
+        moveSpeed *= 1.15;
+      }
+      // Clamp chase inside patrol bounding zone so sentinel never camps spawn/exit
+      const minX = Math.min(...waypoints.map((w) => w.x)) - 22;
+      const maxX = Math.max(...waypoints.map((w) => w.x)) + 22;
+      const minY = Math.min(...waypoints.map((w) => w.y)) - 22;
+      const maxY = Math.max(...waypoints.map((w) => w.y)) + 22;
+      targetX = Math.max(minX, Math.min(maxX, player.x));
+      targetY = Math.max(minY, Math.min(maxY, player.y));
+    } else {
+      const distWp = distance(s.x, s.y, targetX, targetY);
+      if (distWp <= Math.max(6, moveSpeed * dt)) {
+        s.wpIndex = (s.wpIndex + 1) % waypoints.length;
+        if (s.aiState === "RETURN") {
+          s.aiState = "PATROL";
+        }
+        targetX = waypoints[s.wpIndex].x;
+        targetY = waypoints[s.wpIndex].y;
+      }
+    }
+
+    const dx = targetX - s.x;
+    const dy = targetY - s.y;
+    const len = Math.hypot(dx, dy);
+    if (len > 0.5) {
+      s.vx = (dx / len) * moveSpeed;
+      s.vy = (dy / len) * moveSpeed;
+      s.x += s.vx * dt;
+      s.y += s.vy * dt;
+      s.facing = Math.atan2(dy, dx);
+    }
+  }
+}
