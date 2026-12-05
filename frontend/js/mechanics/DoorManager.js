@@ -63,3 +63,68 @@ export class DoorManager {
         newlyOpened.push({ type: "door", item: door });
       }
     }
+
+    for (const bridge of this.bridges) {
+      const shouldActivate = bridge.activatedBy
+        ? dependencyEngine.isCompleted(bridge.activatedBy)
+        : false;
+      if (shouldActivate && !bridge.active) {
+        bridge.active = true;
+        newlyOpened.push({ type: "bridge", item: bridge });
+      }
+    }
+
+    if (this.exit) {
+      const ready = dependencyEngine.arePrerequisitesMet(this.exit.id);
+      if (ready && !this.exit.open) {
+        this.exit.open = true;
+        newlyOpened.push({ type: "exit", item: this.exit });
+      }
+    }
+
+    return newlyOpened;
+  }
+
+  update(dt) {
+    for (const door of this.doors) {
+      if (door.open && door.openProgress < 1) {
+        door.openProgress = Math.min(1, door.openProgress + dt * 2.5);
+      }
+    }
+
+    for (const bridge of this.bridges) {
+      if (bridge.active && bridge.activationProgress < 1) {
+        bridge.activationProgress = Math.min(1, bridge.activationProgress + dt * 2.8);
+      }
+    }
+
+    if (this.exit) {
+      this.exit.pulse += dt * 3.0;
+      if (this.exit.open && this.exit.openAnim < 1) {
+        this.exit.openAnim = Math.min(1, this.exit.openAnim + dt * 2.0);
+      }
+    }
+  }
+
+  getSolidRects() {
+    const solids = [];
+    for (const door of this.doors) {
+      if (!door.open || door.openProgress < 0.72) {
+        solids.push(door);
+      }
+    }
+    // Inactive energy bridges act as impassable chasm barriers until activated
+    for (const bridge of this.bridges) {
+      if (!bridge.active || bridge.activationProgress < 0.7) {
+        solids.push(bridge);
+      }
+    }
+    return solids;
+  }
+
+  isPlayerAtExit(player) {
+    if (!this.exit) return false;
+    return distance(player.x, player.y, this.exit.x, this.exit.y) <=
+      player.radius + this.exit.radius - 2;
+  }
+}
