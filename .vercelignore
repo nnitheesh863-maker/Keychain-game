@@ -1,0 +1,7 @@
+# Backend deploys separately on Render / Railway (persistent Node.js + Socket.IO)
+backend
+backend/**
+node_modules
+**/node_modules
+.env
+.env.*
