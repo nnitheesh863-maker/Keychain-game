@@ -38,3 +38,43 @@ export class KeyManager {
   }
 
   update(dt, player, dependencyEngine) {
+    let nearKey = null;
+    for (const key of this.keys) {
+      key.phase += dt * 3.1;
+      if (key.wrongFlash > 0) {
+        key.wrongFlash = Math.max(0, key.wrongFlash - dt);
+      }
+      if (key.collected) {
+        key.nearby = false;
+        continue;
+      }
+
+      const d = distance(player.x, player.y, key.x, key.y);
+      key.nearby = d <= player.interactRadius + 24;
+      if (d <= player.radius + key.radius + 4) {
+        nearKey = key;
+      }
+    }
+    return nearKey;
+  }
+
+  triggerWrongFeedback(keyId) {
+    const key = this.keys.find((k) => k.id === keyId);
+    if (key) {
+      key.wrongFlash = 0.65;
+    }
+  }
+
+  markCollected(keyId) {
+    const key = this.keys.find((k) => k.id === keyId);
+    if (key) {
+      key.collected = true;
+      key.nearby = false;
+    }
+    return key;
+  }
+
+  getCollectedCount() {
+    return this.keys.filter((k) => k.collected).length;
+  }
+}
