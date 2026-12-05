@@ -86,3 +86,90 @@ export const Level5 = {
     {
       type: "timed_barrier",
       x: 35,
+      y: 598,
+      w: 92,
+      h: 16,
+      period: 3.4,
+      activeDuration: 1.4,
+      offset: 0.2,
+    },
+    // Moving laser on East lower approach
+    {
+      type: "moving_laser",
+      x1: 305,
+      y1: 595,
+      x2: 415,
+      y2: 595,
+      dx: 0,
+      dy: 35,
+      speed: 1.9,
+      phase: 0.5,
+    },
+    // Sentinel patrolling middle plaza
+    {
+      type: "sentinel",
+      radius: 13,
+      speed: 88,
+      detectRadius: 92,
+      waypoints: [
+        { x: 165, y: 605 },
+        { x: 285, y: 605 },
+        { x: 285, y: 515 },
+        { x: 165, y: 515 },
+      ],
+    },
+    // Rotating beam guarding Key E
+    {
+      type: "rotating_beam",
+      cx: 225,
+      cy: 345,
+      length: 56,
+      angularSpeed: 1.55,
+      startAngle: 0.6,
+    },
+    // Collapsing floor tiles along upper Security Terminal -> Master Lock lane
+    { type: "collapsing_tile", x: 198, y: 220, w: 54, h: 42, crackDuration: 0.8, respawnDuration: 2.6 },
+    // Upper corridor laser grid sweep
+    {
+      type: "moving_laser",
+      x1: 270,
+      y1: 205,
+      x2: 270,
+      y2: 278,
+      dx: 45,
+      dy: 0,
+      speed: 1.7,
+      phase: 1.1,
+    },
+    // Security scanner watching center-left upper hall
+    {
+      type: "scanner",
+      cx: 165,
+      cy: 215,
+      range: 75,
+      coneHalfAngle: 0.3,
+      angularSpeed: -1.4,
+      startAngle: 0.4,
+    },
+  ],
+  dependencies: [
+    { id: "KEY_A", label: "Key A", type: "key", requires: [] },
+    { id: "LOCK_A", label: "Lock A", type: "lock", requires: ["KEY_A"] },
+    { id: "KEY_B", label: "Key B", type: "key", requires: ["LOCK_A"] },
+    { id: "KEY_C", label: "Key C", type: "key", requires: [] },
+    { id: "ENERGY_CORE", label: "Energy Core", type: "mechanism", requires: ["KEY_C"] },
+    { id: "KEY_D", label: "Key D", type: "key", requires: ["KEY_B", "ENERGY_CORE"] },
+    { id: "KEY_E", label: "Key E", type: "key", requires: [] },
+    { id: "SECURITY_TERMINAL", label: "Terminal", type: "mechanism", requires: ["KEY_D"] },
+    {
+      id: "MASTER_LOCK",
+      label: "Master Lock",
+      type: "lock",
+      requires: ["SECURITY_TERMINAL", "KEY_E"],
+    },
+    { id: "EXIT", label: "Exit", type: "exit", requires: ["MASTER_LOCK"] },
+  ],
+  tutorials: {
+    default: "Master Protocol: Align both key chains through Key D & Terminal, combine with Key E at Master Lock!",
+  },
+};
