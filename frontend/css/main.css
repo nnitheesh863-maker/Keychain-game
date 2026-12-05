@@ -112,3 +112,117 @@ select {
   box-shadow: 0 18px 40px rgba(3, 6, 18, 0.55);
 }
 
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 11px 20px;
+  border-radius: var(--radius-md);
+  border: 1px solid transparent;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.96rem;
+  color: var(--text-primary);
+  background: var(--surface-elevated);
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+  transition:
+    transform 150ms var(--ease-out),
+    background-color 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.btn:active {
+  transform: scale(0.97);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #00c4ff 0%, #0080ff 100%);
+  color: #041022;
+  font-weight: 700;
+  box-shadow: 0 8px 24px rgba(0, 229, 255, 0.25);
+}
+
+.btn-amber {
+  background: linear-gradient(135deg, #ffd54f 0%, #ff9d00 100%);
+  color: #1a0f00;
+  font-weight: 700;
+  box-shadow: 0 8px 24px rgba(255, 179, 0, 0.25);
+}
+
+.btn-ghost {
+  background: rgba(17, 24, 54, 0.65);
+  border-color: var(--border-subtle);
+}
+
+.btn-danger {
+  background: rgba(255, 77, 109, 0.18);
+  border-color: rgba(255, 77, 109, 0.55);
+  color: #ffd3dc;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn:not(:disabled):hover {
+    transform: translateY(-1px);
+  }
+  .btn-primary:not(:disabled):hover {
+    box-shadow: 0 10px 28px rgba(0, 229, 255, 0.4);
+  }
+  .btn-ghost:not(:disabled):hover {
+    border-color: var(--border-strong);
+    background: rgba(28, 39, 86, 0.85);
+  }
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: var(--radius-pill);
+  font-size: 0.78rem;
+  font-weight: 600;
+  border: 1px solid var(--border-subtle);
+  background: rgba(17, 24, 54, 0.75);
+  color: var(--text-secondary);
+}
+
+.status-pill.online {
+  border-color: rgba(0, 230, 118, 0.45);
+  color: var(--emerald-unlocked);
+}
+
+.status-pill.offline {
+  border-color: rgba(255, 179, 0, 0.45);
+  color: var(--gold-highlight);
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
