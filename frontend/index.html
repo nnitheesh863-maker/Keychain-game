@@ -96,3 +96,101 @@
                 </p>
               </div>
             </div>
+
+            <div class="stats-row tabular">
+              <div class="stat-box">
+                <div id="bestScoreStat" class="stat-value">0</div>
+                <div class="stat-label">Total Score</div>
+              </div>
+              <div class="stat-box">
+                <div id="levelsClearedStat" class="stat-value">0/5</div>
+                <div class="stat-label">Vaults Cleared</div>
+              </div>
+              <div class="stat-box">
+                <div id="highestLevelStat" class="stat-value">L1</div>
+                <div class="stat-label">Unlocked</div>
+              </div>
+            </div>
+
+            <div class="audio-quick-row">
+              <button id="toggleSfxBtn" type="button" class="btn btn-ghost">SFX: On</button>
+              <button id="toggleMusicBtn" type="button" class="btn btn-ghost">Music: On</button>
+            </div>
+          </aside>
+        </main>
+
+        <section class="levels-panel glass-panel" aria-label="Level Selection">
+          <div class="section-header">
+            <h2>Select Vault Sector</h2>
+            <span style="font-size: 0.84rem; color: var(--text-secondary)">
+              5 Handcrafted Levels • Easy → Hard
+            </span>
+          </div>
+          <div id="levelsGrid" class="levels-grid"></div>
+        </section>
+      </div>
+    </div>
+
+    <!-- How to Play Modal -->
+    <div id="howToPlayModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="howTitle">
+      <div class="modal-dialog glass-panel">
+        <div class="modal-header">
+          <h2 id="howTitle">How to Play KEY CHAIN</h2>
+          <button type="button" class="btn btn-ghost" data-close-modal style="min-height: 36px; padding: 6px 12px">
+            Close
+          </button>
+        </div>
+        <div class="modal-body">
+          <ul class="guide-list">
+            <li class="guide-item">
+              <img src="./assets/icons/key-amber.svg" alt="" />
+              <div>
+                <strong>Follow the Dependency Order:</strong> Gold keys glow cyan when ready. Collecting a key out of sequence triggers a security shock and penalty.
+              </div>
+            </li>
+            <li class="guide-item">
+              <img src="./assets/icons/lock-magenta.svg" alt="" />
+              <div>
+                <strong>Unlock Mechanisms:</strong> Bring required keys to Locks, Power Nodes, and Terminals to slide open vault gates and energize bridges.
+              </div>
+            </li>
+            <li class="guide-item">
+              <img src="./assets/icons/hazard-coral.svg" alt="" />
+              <div>
+                <strong>Read Hazards:</strong> Time moving lasers, rotating beams, collapsing floor tiles, and patrolling sentinels before moving.
+              </div>
+            </li>
+            <li class="guide-item">
+              <img src="./assets/icons/shield-cyan.svg" alt="" />
+              <div>
+                <strong>Controls:</strong> Move with <code>WASD</code> / <code>Arrow Keys</code> (hold <code>Shift</code> to sprint), or use the on-screen touch joystick and Sprint button on mobile.
+              </div>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settingsModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <div class="modal-dialog glass-panel">
+        <div class="modal-header">
+          <h2 id="settingsTitle">Vault Settings</h2>
+          <button type="button" class="btn btn-ghost" data-close-modal style="min-height: 36px; padding: 6px 12px">
+            Close
+          </button>
+        </div>
+        <div class="modal-body">
+          <button id="modalSfxToggle" type="button" class="btn btn-ghost">Sound Effects: On</button>
+          <button id="modalMusicToggle" type="button" class="btn btn-ghost">Vault Synth Music: On</button>
+          <hr style="border: none; border-top: 1px solid rgba(255,255,255,0.1); width: 100%" />
+          <button id="resetLocalProgressBtn" type="button" class="btn btn-danger">
+            Reset Local Guest Progress
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="./js/app.js"></script>
+  </body>
+</html>
