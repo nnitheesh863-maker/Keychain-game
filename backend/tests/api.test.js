@@ -111,3 +111,115 @@ async function runTests() {
 
     // 6. Results submission + server-side anti-tamper rejection
     await request(app)
+      .post("/api/results")
+      .set("Authorization", `Bearer ${token}`)
+      .send({
+        levelId: 1,
+        score: 9999,
+        completionTime: 25,
+        stars: 3,
+        keysCollected: 3,
+      })
+      .expect(400);
+
+    const resSubmit = await request(app)
+      .post("/api/results")
+      .set("Authorization", `Bearer ${token}`)
+      .send({
+        levelId: 1,
+        score: 1450,
+        completionTime: 28.4,
+        stars: 3,
+        keysCollected: 3,
+      })
+      .expect(201);
+    assert.strictEqual(resSubmit.body.data.progress.totalScore, 1450);
+
+    const hist = await request(app)
+      .get("/api/results/history")
+      .set("Authorization", `Bearer ${token}`)
+      .expect(200);
+    assert.strictEqual(hist.body.data.results.length, 1);
+    console.log("PASS: Results submit, anti-tamper validation, & history");
+
+    // 7. Leaderboard REST
+    const lb = await request(app).get("/api/leaderboard/top").expect(200);
+    assert.strictEqual(lb.body.data.leaderboard[0].username, "PrimeKeeper");
+    assert.strictEqual(lb.body.data.leaderboard[0].totalScore, 1450);
+    console.log("PASS: Leaderboard REST endpoints");
+
+    // 8. Socket.IO real-time events
+    await new Promise((resolve, reject) => {
+      const client = ioClient(baseUrl, {
+        transports: ["websocket"],
+        auth: { token },
+      });
+
+      const timer = setTimeout(() => {
+        client.close();
+        reject(new Error("Socket.IO test timed out"));
+      }, 6000);
+
+      let gotOnline = false;
+      let gotLeaderboard = false;
+      let gotScoreAck = false;
+
+      const checkDone = () => {
+        if (gotOnline && gotLeaderboard && gotScoreAck) {
+          clearTimeout(timer);
+          client.close();
+          resolve();
+        }
+      };
+
+      client.on("connect", () => {
+        client.emit("player:join", { username: "PrimeKeeper", levelId: 2 });
+        client.emit("leaderboard:subscribe");
+        client.emit("score:submit", {
+          levelId: 2,
+          score: 1500,
+          completionTime: 42,
+          stars: 3,
+          keysCollected: 3,
+        });
+      });
+
+      client.on("player:online", (data) => {
+        if (data.count >= 1) {
+          gotOnline = true;
+          checkDone();
+        }
+      });
+
+      client.on("leaderboard:update", (data) => {
+        if (Array.isArray(data.leaderboard) && data.leaderboard.length >= 1) {
+          gotLeaderboard = true;
+          checkDone();
+        }
+      });
+
+      client.on("score:updated", (data) => {
+        if (data.ok) {
+          gotScoreAck = true;
+          checkDone();
+        }
+      });
+    });
+    console.log("PASS: Socket.IO presence, subscription, and score broadcast");
+  } finally {
+    io.close();
+    httpServer.close();
+    await disconnectDatabase();
+    await mongod.stop();
+  }
+}
+
+runTests()
+  .then(() => {
+    console.log("ALL BACKEND TESTS PASSED");
+    process.exit(0);
+  })
+  .catch((err) => {
+    console.error("BACKEND TEST FAILED:", err);
+    process.exit(1);
+  });
