@@ -1,0 +1,114 @@
+/* ============================================================
+   G0015 - KEY CHAIN | Core Design System & Tokens
+   ============================================================ */
+
+:root {
+  /* Semantic Palette */
+  --bg-void: #060a18;
+  --bg-indigo: #111836;
+  --bg-violet: #1d154a;
+  --surface-glass: rgba(17, 24, 54, 0.78);
+  --surface-elevated: rgba(25, 34, 76, 0.88);
+  --border-subtle: rgba(0, 229, 255, 0.18);
+  --border-strong: rgba(0, 229, 255, 0.42);
+
+  /* Gameplay Meaning Colors */
+  --cyan-active: #00e5ff;
+  --emerald-unlocked: #00e676;
+  --amber-key: #ffb300;
+  --gold-highlight: #ffd54f;
+  --coral-hazard: #ff4d6d;
+  --magenta-locked: #e040fb;
+
+  /* Typography */
+  --text-primary: #f4f7ff;
+  --text-secondary: #b3c0e6;
+  --text-muted: #7c8cb8;
+  --font-display: "Space Grotesk", system-ui, -apple-system, sans-serif;
+  --font-body: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+
+  /* Easing & Motion */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+
+  /* Radii & Spacing */
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-pill: 999px;
+
+  /* Safe Areas */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background-color: var(--bg-void);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+body {
+  background-image:
+    radial-gradient(circle at 20% 18%, rgba(29, 21, 74, 0.82), transparent 55%),
+    radial-gradient(circle at 82% 78%, rgba(0, 229, 255, 0.12), transparent 48%),
+    linear-gradient(180deg, #060a18 0%, #0b1128 55%, #060a18 100%);
+  background-attachment: fixed;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+  margin: 0;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: var(--cyan-active);
+  text-decoration: none;
+}
+
+button,
+input,
+select {
+  font-family: inherit;
+}
+
+/* Focus visibility for keyboard & gamepad accessibility */
+:focus-visible {
+  outline: 2px solid var(--cyan-active);
+  outline-offset: 2px;
+}
+
+/* Glass Surface Panel */
+.glass-panel {
+  background: var(--surface-glass);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 18px 40px rgba(3, 6, 18, 0.55);
+}
+
