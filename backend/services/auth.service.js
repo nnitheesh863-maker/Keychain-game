@@ -43,3 +43,48 @@ async function register({ username, email, password }) {
     unlockedLevels: [1],
     completedLevels: [],
     highestLevel: 1,
+    totalScore: 0,
+  });
+
+  await Leaderboard.create({
+    playerId: player._id,
+    username: player.username,
+    totalScore: 0,
+    highestLevel: 1,
+  });
+
+  const token = signToken(player);
+  return { token, player: player.toPublic() };
+}
+
+async function login({ email, password }) {
+  const player = await Player.findOne({ email: email.toLowerCase() }).select(
+    "+passwordHash",
+  );
+
+  if (!player) {
+    throw new UnauthorizedError("Invalid email or password");
+  }
+
+  const match = await bcrypt.compare(password, player.passwordHash);
+  if (!match) {
+    throw new UnauthorizedError("Invalid email or password");
+  }
+
+  const token = signToken(player);
+  return { token, player: player.toPublic() };
+}
+
+async function getCurrentPlayer(playerId) {
+  const player = await Player.findById(playerId);
+  if (!player) {
+    throw new NotFoundError("Player not found");
+  }
+  return player.toPublic();
+}
+
+module.exports = {
+  register,
+  login,
+  getCurrentPlayer,
+};
