@@ -45,3 +45,49 @@ export class InputManager {
   }
 
   setTouchVector(x, y) {
+    this.touchVector.x = x;
+    this.touchVector.y = y;
+  }
+
+  setTouchSprint(active) {
+    this.touchSprint = Boolean(active);
+  }
+
+  onPause(cb) {
+    this.onPauseCallback = cb;
+  }
+
+  getMovement() {
+    let x = 0;
+    let y = 0;
+
+    if (this.keys.has("KeyA") || this.keys.has("ArrowLeft")) x -= 1;
+    if (this.keys.has("KeyD") || this.keys.has("ArrowRight")) x += 1;
+    if (this.keys.has("KeyW") || this.keys.has("ArrowUp")) y -= 1;
+    if (this.keys.has("KeyS") || this.keys.has("ArrowDown")) y += 1;
+
+    if (Math.abs(this.touchVector.x) > 0.05 || Math.abs(this.touchVector.y) > 0.05) {
+      x = this.touchVector.x;
+      y = this.touchVector.y;
+    }
+
+    const len = Math.hypot(x, y);
+    if (len > 1) {
+      x /= len;
+      y /= len;
+    }
+
+    const sprinting =
+      this.keys.has("ShiftLeft") ||
+      this.keys.has("ShiftRight") ||
+      this.touchSprint;
+
+    return { x, y, sprinting };
+  }
+
+  destroy() {
+    window.removeEventListener("keydown", this._onKeyDown);
+    window.removeEventListener("keyup", this._onKeyUp);
+    window.removeEventListener("blur", this._onBlur);
+  }
+}
