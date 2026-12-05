@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <radialGradient id="favGlow" cx="50%" cy="34%" r="48%">
+      <stop offset="0%" stop-color="#FFE89E" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#060A18" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="favGold" x1="16" y1="8" x2="48" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#9A5C04"/>
+      <stop offset="45%" stop-color="#FFF2B2"/>
+      <stop offset="100%" stop-color="#D98A12"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="#060A18"/>
+  <rect x="2.5" y="2.5" width="59" height="59" rx="13.5" stroke="#00E5FF" stroke-opacity="0.42" stroke-width="2"/>
+  <circle cx="32" cy="30" r="24" fill="url(#favGlow)"/>
+  <path d="M32 8L34.5 12.5L32 15L29.5 12.5L32 8Z" fill="url(#favGold)"/>
+  <path d="M32 28C18 26.2 16.5 13.5 25 12C29 11.4 31 14 32 16C33 14 35 11.4 39 12C47.5 13.5 46 26.2 32 28Z" stroke="url(#favGold)" stroke-width="3.4" stroke-linecap="round"/>
+  <rect x="29.5" y="28" width="5" height="24" rx="2" fill="url(#favGold)"/>
+  <path d="M34.5 40.5H43V43.2H38.5V45H42V47.3H38.5V48.8H43V51.4H34.5V40.5Z" fill="url(#favGold)"/>
+  <path d="M32 15.5L33 19L36.5 20L33 21L32 24.5L31 21L27.5 20L31 19L32 15.5Z" fill="#FFF9E0"/>
+</svg>
