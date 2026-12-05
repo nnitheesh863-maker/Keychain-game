@@ -144,3 +144,148 @@
   font-size: 0.7rem;
 }
 
+.dep-toggle-btn {
+  padding: 5px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(0, 229, 255, 0.35);
+  background: rgba(11, 18, 42, 0.86);
+  color: var(--cyan-active);
+  font-family: var(--font-display);
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Expandable Mobile / Overlay Dependency Panel */
+.dep-drawer {
+  border-radius: var(--radius-md);
+  background: rgba(8, 13, 33, 0.92);
+  border: 1px solid rgba(0, 229, 255, 0.32);
+  padding: 9px 10px;
+  pointer-events: auto;
+  display: none;
+  max-height: 170px;
+  overflow-y: auto;
+}
+
+.dep-drawer.open {
+  display: block;
+}
+
+/* Dependency Chain Visualizer Nodes */
+.dep-graph {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.dep-branch-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.dep-node {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  font-family: var(--font-display);
+  font-size: 0.74rem;
+  font-weight: 600;
+  border: 1px solid transparent;
+  transition:
+    transform 180ms var(--ease-out),
+    border-color 180ms ease,
+    background-color 180ms ease;
+}
+
+.dep-node.state-hidden {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: var(--text-muted);
+}
+
+.dep-node.state-locked {
+  background: rgba(224, 64, 251, 0.12);
+  border-color: rgba(224, 64, 251, 0.42);
+  color: #f3a8ff;
+}
+
+.dep-node.state-available {
+  background: rgba(0, 229, 255, 0.14);
+  border-color: rgba(0, 229, 255, 0.65);
+  color: var(--cyan-active);
+  box-shadow: 0 0 10px rgba(0, 229, 255, 0.22);
+}
+
+.dep-node.state-completed {
+  background: rgba(0, 230, 118, 0.14);
+  border-color: rgba(0, 230, 118, 0.55);
+  color: var(--emerald-unlocked);
+}
+
+.dep-node.highlight-blocker {
+  border-color: var(--coral-hazard);
+  box-shadow: 0 0 12px rgba(255, 77, 109, 0.48);
+}
+
+.dep-connector {
+  font-size: 0.75rem;
+  color: var(--cyan-active);
+  opacity: 0.7;
+}
+
+/* Gameplay Toast Banner */
+.hud-toast {
+  position: absolute;
+  top: 96px;
+  left: 50%;
+  transform: translate(-50%, -6px);
+  z-index: 20;
+  max-width: 90%;
+  padding: 7px 14px;
+  border-radius: var(--radius-pill);
+  background: rgba(11, 17, 40, 0.94);
+  border: 1px solid var(--border-strong);
+  color: var(--text-primary);
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-align: center;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 200ms ease, transform 220ms var(--ease-out);
+}
+
+.hud-toast.visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.hud-toast.warn {
+  border-color: rgba(255, 77, 109, 0.65);
+  color: #ffd0da;
+}
+
+.hud-toast.good {
+  border-color: rgba(0, 230, 118, 0.65);
+  color: #baffde;
+}
+
+.tutorial-banner {
+  position: absolute;
+  bottom: 132px;
+  left: 14px;
+  right: 14px;
+  z-index: 15;
+  padding: 9px 12px;
+  border-radius: var(--radius-md);
+  background: rgba(10, 16, 38, 0.88);
+  border: 1px solid rgba(0, 229, 255, 0.35);
+  font-size: 0.8rem;
+  color: var(--text-primary);
+  text-align: center;
+  pointer-events: none;
+}
