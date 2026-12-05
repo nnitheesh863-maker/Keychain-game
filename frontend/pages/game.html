@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <title>Play – KEY CHAIN (G0015)</title>
+    <link rel="icon" type="image/svg+xml" href="../assets/icons/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../css/main.css" />
+    <link rel="stylesheet" href="../css/game.css" />
+    <link rel="stylesheet" href="../css/hud.css" />
+    <link rel="stylesheet" href="../css/animations.css" />
+    <link rel="stylesheet" href="../css/responsive.css" />
+    <script src="https://cdn.socket.io/4.8.1/socket.io.min.js" defer></script>
+  </head>
+  <body class="game-page" data-page="game">
+    <div class="game-shell">
+      <!-- Desktop Left Rail: Dependency Visualizer -->
+      <aside class="side-rail side-rail-left" aria-label="Dependency Visualizer">
+        <div class="rail-card glass-panel">
+          <div style="display: flex; align-items: center; justify-content: space-between">
+            <h3>Dependency Chain</h3>
+            <span style="font-size: 0.72rem; color: var(--cyan-active)">Live</span>
+          </div>
+          <div id="desktopDepPanel"></div>
+        </div>
+      </aside>
+
+      <!-- Center 9:16 Gameplay Stage -->
+      <main class="stage-wrapper" aria-label="Key Chain Game Stage">
+        <canvas id="gameCanvas"></canvas>
+
+        <!-- In-Game HUD -->
+        <header class="hud-top">
+          <div class="hud-bar">
+            <div class="hud-level-info">
+              <div id="hudLevelTitle" class="hud-level-title">L1: The First Key</div>
+              <div id="hudDifficulty" class="hud-diff">Easy • Ancient Beginner Vault</div>
+            </div>
+            <div class="hud-metrics">
+              <div id="hudHealth" class="hud-health" aria-label="Suit integrity"></div>
+              <div id="hudTimer" class="hud-chip timer tabular">1:30</div>
+              <div id="hudScore" class="hud-chip score tabular">0</div>
+              <button
+                id="hudPauseBtn"
+                type="button"
+                class="hud-pause-btn"
+                aria-label="Pause Game"
+              >
+                ❚❚
+              </button>
+            </div>
+          </div>
+
+          <div class="hud-subbar">
+            <div id="hudInventory" class="inventory-strip" aria-label="Key Inventory"></div>
+            <button
+              id="depToggleBtn"
+              type="button"
+              class="dep-toggle-btn"
+              aria-expanded="false"
+              aria-controls="mobileDepDrawer"
+            >
+              Chain Map ▾
+            </button>
+          </div>
+
+          <div id="mobileDepDrawer" class="dep-drawer"></div>
+        </header>
+
+        <div id="hudToast" class="hud-toast" role="status" aria-live="polite"></div>
+        <div id="tutorialBanner" class="tutorial-banner" style="display: none"></div>
+
+        <!-- Touch Controls -->
+        <div class="mobile-controls" aria-label="Mobile Controls">
+          <div id="joystickZone" class="joystick-zone" role="application" aria-label="Movement Joystick">
+            <div id="joystickKnob" class="joystick-knob"></div>
+          </div>
+          <div class="touch-action-group">
+            <button id="sprintBtn" type="button" class="sprint-btn" aria-label="Hold to Sprint">
+              SPRINT
+            </button>
+          </div>
+        </div>
+
+        <!-- Pause Overlay -->
