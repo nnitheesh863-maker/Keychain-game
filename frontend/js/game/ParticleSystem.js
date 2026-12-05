@@ -59,3 +59,63 @@ export class ParticleSystem {
       p.active = true;
       p.ambient = false;
       p.x = x;
+      p.y = y;
+      p.vx = Math.cos(angle) * spd;
+      p.vy = Math.sin(angle) * spd;
+      p.maxLife = 0.35 + Math.random() * 0.45;
+      p.life = p.maxLife;
+      p.size = 2.2 + Math.random() * 2.8;
+      p.color = color;
+    }
+  }
+
+  update(dt) {
+    for (let i = 0; i < this.pool.length; i++) {
+      const p = this.pool[i];
+      if (!p.active) continue;
+
+      p.life -= dt;
+      if (p.life <= 0) {
+        if (p.ambient) {
+          p.x = Math.random() * this.worldW;
+          p.y = this.worldH + 8;
+          p.life = p.maxLife;
+        } else {
+          p.active = false;
+        }
+        continue;
+      }
+
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+
+      if (!p.ambient) {
+        p.vx *= 0.94;
+        p.vy *= 0.94;
+      } else if (p.y < -8) {
+        p.y = this.worldH + 6;
+        p.x = Math.random() * this.worldW;
+      }
+    }
+  }
+
+  render(ctx) {
+    for (let i = 0; i < this.pool.length; i++) {
+      const p = this.pool[i];
+      if (!p.active) continue;
+
+      const alpha = p.ambient
+        ? 0.25 * Math.sin((p.life / p.maxLife) * Math.PI)
+        : Math.max(0, p.life / p.maxLife);
+
+      if (alpha <= 0.01) continue;
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+}
