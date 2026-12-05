@@ -78,3 +78,83 @@ export const progressService = {
       return merged;
     } catch {
       return local;
+    }
+  },
+
+  async recordLevelCompletion(result) {
+    const prog = this.getLocalProgress();
+    const levelId = Number(result.levelId);
+    const score = Number(result.score) || 0;
+    const stars = Number(result.stars) || 1;
+
+    if (!prog.completedLevels.includes(levelId)) {
+      prog.completedLevels.push(levelId);
+      prog.completedLevels.sort((a, b) => a - b);
+    }
+
+    const nextLevel = Math.min(5, levelId + 1);
+    if (!prog.unlockedLevels.includes(nextLevel)) {
+      prog.unlockedLevels.push(nextLevel);
+      prog.unlockedLevels.sort((a, b) => a - b);
+    }
+
+    prog.highestLevel = Math.max(prog.highestLevel || 1, nextLevel);
+    prog.bestScores[levelId] = Math.max(prog.bestScores[levelId] || 0, score);
+    prog.bestStars[levelId] = Math.max(prog.bestStars[levelId] || 0, stars);
+    prog.totalScore = Object.values(prog.bestScores).reduce((sum, s) => sum + s, 0);
+    this.saveLocalProgress(prog);
+
+    const history = storage.get(HISTORY_KEY, []);
+    history.unshift({
+      levelId,
+      score,
+      completionTime: result.completionTime,
+      stars,
+      keysCollected: result.keysCollected,
+      completedAt: new Date().toISOString(),
+    });
+    storage.set(HISTORY_KEY, history.slice(0, 25));
+
+    // Sync with backend if authenticated
+    if (getAuthToken()) {
+      try {
+        await apiRequest("/results", {
+          method: "POST",
+          body: {
+            levelId,
+            score,
+            completionTime: result.completionTime,
+            stars,
+            keysCollected: result.keysCollected,
+            damageTaken: result.damageTaken || 0,
+            wrongAttempts: result.wrongAttempts || 0,
+          },
+        });
+        await apiRequest("/progress", {
+          method: "PUT",
+          body: {
+            unlockedLevels: prog.unlockedLevels,
+            completedLevels: prog.completedLevels,
+            highestLevel: prog.highestLevel,
+            totalScore: prog.totalScore,
+          },
+        });
+      } catch {
+        // Offline graceful degradation: local storage already saved
+      }
+    }
+
+    socketService.submitLevelComplete({
+      levelId,
+      score,
+      stars,
+      completionTime: result.completionTime,
+    });
+
+    return prog;
+  },
+
+  getLocalHistory() {
+    return storage.get(HISTORY_KEY, []);
+  },
+};
