@@ -1,0 +1,46 @@
+/* ============================================================
+   G0015 - KEY CHAIN | Keyframes & Accessibility Motion Rules
+   ============================================================ */
+
+@keyframes pulseRing {
+  0%,
+  100% {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+
+@keyframes floatSlow {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+.hero-emblem {
+  animation: floatSlow 4.2s ease-in-out infinite;
+}
+
+.dep-node.state-available .node-dot {
+  animation: pulseRing 1.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-emblem,
+  .dep-node.state-available .node-dot {
+    animation: none;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.08s !important;
+  }
+}
