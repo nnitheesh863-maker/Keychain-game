@@ -38,3 +38,42 @@
     {
       "id": "icon-lock-magenta",
       "path": "assets/icons/lock-magenta.svg",
+      "kind": "svg-icon",
+      "dimensions": "64x64",
+      "source": { "kind": "original-authored", "license": "MIT" },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "icon-shield-cyan",
+      "path": "assets/icons/shield-cyan.svg",
+      "kind": "svg-icon",
+      "dimensions": "64x64",
+      "source": { "kind": "original-authored", "license": "MIT" },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "icon-hazard-coral",
+      "path": "assets/icons/hazard-coral.svg",
+      "kind": "svg-icon",
+      "dimensions": "64x64",
+      "source": { "kind": "original-authored", "license": "MIT" },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "keykeeper-badge",
+      "path": "assets/sprites/keykeeper-badge.svg",
+      "kind": "svg-sprite",
+      "dimensions": "128x128",
+      "source": { "kind": "original-authored", "license": "MIT" },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "vault-grid-bg",
+      "path": "assets/backgrounds/vault-grid.svg",
+      "kind": "svg-background",
+      "dimensions": "450x800",
+      "source": { "kind": "original-authored", "license": "MIT" },
+      "technical_checks_passed": true
+    }
+  ]
+}
