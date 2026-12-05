@@ -57,3 +57,61 @@ assert.equal(dep.complete("KEY_A").ok, true);
 keys.markCollected("KEY_A");
 inventory.addKey(keys.keys.find((k) => k.id === "KEY_A"));
 scoreMgr.awardKey();
+assert.equal(inventory.hasKey("KEY_A"), true);
+
+assert.equal(dep.complete("LOCK_A").ok, true);
+locks.unlock("LOCK_A");
+scoreMgr.awardLock();
+const opened1 = doors.syncWithDependencies(dep);
+assert.ok(opened1.some((o) => o.type === "door" && o.item.id === "DOOR_1"));
+
+assert.equal(dep.complete("KEY_B").ok, true);
+keys.markCollected("KEY_B");
+scoreMgr.awardKey();
+const opened2 = doors.syncWithDependencies(dep);
+assert.ok(opened2.some((o) => o.type === "bridge" && o.item.id === "BRIDGE_1"));
+
+assert.equal(dep.complete("KEY_C").ok, true);
+keys.markCollected("KEY_C");
+scoreMgr.awardKey();
+const opened3 = doors.syncWithDependencies(dep);
+assert.ok(opened3.some((o) => o.type === "exit"));
+
+assert.equal(dep.complete("EXIT").ok, true);
+const summary = scoreMgr.finalizeLevel(62, lvl1.timeLimit);
+assert.equal(summary.stars, 3, "Clean fast clear should earn 3 stars");
+assert.ok(summary.score > 1000, "Score should include keys, lock, time & clean bonuses");
+console.log("PASS: Level 1 gameplay mechanics, wrong-order rejection, doors/bridges & scoring");
+
+// 3. Test HazardManager (lasers, rotating beams, timed barriers, sentinels, collapsing tiles, scanners)
+const lvl5 = levels.getLevel(5);
+const hazards = new HazardManager(lvl5.hazards);
+const p5 = new Player(lvl5.spawn.x, lvl5.spawn.y);
+for (let i = 0; i < 60; i++) {
+  hazards.update(1 / 30, p5);
+}
+const sentinel = hazards.hazards.find((h) => h.type === "sentinel");
+assert.ok(sentinel, "Level 5 must have an AI sentinel");
+assert.ok(["PATROL", "ALERT", "RETURN"].includes(sentinel.aiState));
+
+// Test player damage & invulnerability frames
+const damaged1 = p5.takeDamage(p5.x + 20, p5.y);
+assert.equal(damaged1, true);
+assert.equal(p5.health, 2);
+assert.equal(p5.animState, "damage");
+const damagedDuringIframes = p5.takeDamage(p5.x + 20, p5.y);
+assert.equal(damagedDuringIframes, false, "Invulnerability frames should prevent double-hit");
+
+// Test collapsing tile state progression
+const tile = hazards.hazards.find((h) => h.type === "collapsing_tile");
+assert.ok(tile);
+const tilePlayer = new Player(tile.x + tile.w / 2, tile.y + tile.h / 2);
+hazards.update(0.05, tilePlayer);
+assert.equal(tile.tileState, "cracking");
+hazards.update(1.0, tilePlayer);
+assert.equal(tile.tileState, "collapsed");
+const hitCollapsed = hazards.update(0.05, tilePlayer);
+assert.ok(hitCollapsed, "Standing on collapsed tile should trigger hazard hit");
+console.log("PASS: Hazard systems, sentinel FSM, collapsing tiles, and player damage/i-frames");
+
+console.log("ALL GAMEPLAY SIMULATION TESTS PASSED");
