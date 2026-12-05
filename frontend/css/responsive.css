@@ -39,3 +39,43 @@
   .mobile-controls:hover {
     opacity: 0.9;
   }
+
+  .dep-toggle-btn {
+    display: none;
+  }
+
+  .dep-drawer {
+    display: none !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .levels-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .top-nav {
+    padding: 10px 12px;
+  }
+
+  .hero-card,
+  .summary-card,
+  .levels-panel {
+    padding: 16px;
+  }
+
+  .stats-row {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+
+  .stat-value {
+    font-size: 1.05rem;
+  }
+}
+
+@media (max-width: 380px) {
+  .levels-grid {
+    grid-template-columns: 1fr;
+  }
+}
