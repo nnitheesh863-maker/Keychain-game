@@ -39,3 +39,44 @@ async function updateProgress(playerId, payload) {
     { playerId },
     {
       $set: {
+        unlockedLevels: unlocked,
+        completedLevels: completed,
+        highestLevel,
+      },
+    },
+    { upsert: true, new: true },
+  );
+
+  const player = await Player.findById(playerId).lean();
+  if (player) {
+    await Leaderboard.findOneAndUpdate(
+      { playerId },
+      {
+        $set: { username: player.username },
+        $max: { highestLevel },
+      },
+      { upsert: true },
+    );
+  }
+
+  return formatProgress(updated);
+}
+
+function formatProgress(doc) {
+  return {
+    playerId: doc.playerId.toString(),
+    unlockedLevels: doc.unlockedLevels,
+    completedLevels: doc.completedLevels,
+    highestLevel: doc.highestLevel,
+    totalScore: doc.totalScore,
+    bestScores: doc.bestScores ? Object.fromEntries(doc.bestScores) : {},
+    bestStars: doc.bestStars ? Object.fromEntries(doc.bestStars) : {},
+    updatedAt: doc.updatedAt,
+  };
+}
+
+module.exports = {
+  getProgress,
+  updateProgress,
+  formatProgress,
+};
