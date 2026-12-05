@@ -58,3 +58,62 @@
 
           <form id="registerForm" class="glass-panel" style="padding: 20px; display: flex; flex-direction: column; gap: 12px">
             <h2>Create Explorer Account</h2>
+            <div class="field-group">
+              <label for="regUsername">Callsign</label>
+              <input id="regUsername" type="text" class="text-input" required minlength="3" maxlength="24" placeholder="NovaKeeper" />
+            </div>
+            <div class="field-group">
+              <label for="regEmail">Email</label>
+              <input id="regEmail" type="email" class="text-input" required placeholder="nova@vault.io" />
+            </div>
+            <div class="field-group">
+              <label for="regPassword">Password (min 6 chars)</label>
+              <input id="regPassword" type="password" class="text-input" required minlength="6" />
+            </div>
+            <button type="submit" class="btn btn-amber">Register &amp; Sync</button>
+          </form>
+        </section>
+
+        <!-- Signed-in Profile -->
+        <section
+          id="signedInProfilePanel"
+          class="glass-panel"
+          style="display: none; padding: 20px; flex-direction: column; gap: 14px"
+        >
+          <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px">
+            <div>
+              <h2 id="profileUsernameDisplay">Explorer</h2>
+              <p id="profileEmailDisplay" style="color: var(--text-secondary); font-size: 0.9rem"></p>
+            </div>
+            <button id="logoutBtn" type="button" class="btn btn-danger">Sign Out</button>
+          </div>
+          <form id="updateProfileForm" style="display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end">
+            <div class="field-group" style="flex: 1; min-width: 200px">
+              <label for="editUsernameInput">Update Callsign</label>
+              <input id="editUsernameInput" type="text" class="text-input" required minlength="3" maxlength="24" />
+            </div>
+            <button type="submit" class="btn btn-primary">Save Callsign</button>
+          </form>
+        </section>
+
+        <!-- Recent Runs -->
+        <section class="glass-panel" style="padding: 20px; overflow-x: auto">
+          <h2 style="margin-bottom: 12px">Recent Vault Runs</h2>
+          <table class="leaderboard-table">
+            <thead>
+              <tr>
+                <th>Vault</th>
+                <th>Score</th>
+                <th>Time</th>
+                <th>Stars</th>
+              </tr>
+            </thead>
+            <tbody id="historyBody"></tbody>
+          </table>
+        </section>
+      </div>
+    </div>
+
+    <script type="module" src="../js/app.js"></script>
+  </body>
+</html>
