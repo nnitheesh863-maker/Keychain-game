@@ -1,0 +1,146 @@
+/* ============================================================
+   G0015 - KEY CHAIN | In-Game HUD & Dependency Visualizer
+   ============================================================ */
+
+.hud-top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 16;
+  padding: 10px 10px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  pointer-events: none;
+}
+
+.hud-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 7px 10px;
+  border-radius: var(--radius-md);
+  background: rgba(7, 11, 28, 0.8);
+  border: 1px solid rgba(0, 229, 255, 0.22);
+  backdrop-filter: blur(10px);
+  pointer-events: auto;
+}
+
+.hud-level-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.hud-level-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.8rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hud-diff {
+  font-size: 0.68rem;
+  color: var(--cyan-active);
+  font-weight: 600;
+}
+
+.hud-metrics {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hud-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: rgba(17, 24, 54, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.8rem;
+}
+
+.hud-chip.timer.low {
+  color: var(--coral-hazard);
+  border-color: rgba(255, 77, 109, 0.55);
+}
+
+.hud-chip.score {
+  color: var(--gold-highlight);
+}
+
+.hud-health {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.shield-pip {
+  width: 9px;
+  height: 12px;
+  border-radius: 3px;
+  background: var(--cyan-active);
+  box-shadow: 0 0 6px rgba(0, 229, 255, 0.55);
+  transition: opacity 180ms ease, background-color 180ms ease;
+}
+
+.shield-pip.lost {
+  background: rgba(255, 77, 109, 0.28);
+  box-shadow: none;
+  opacity: 0.55;
+}
+
+.hud-pause-btn {
+  min-width: 34px;
+  min-height: 34px;
+  padding: 4px 8px;
+  border-radius: 9px;
+  border: 1px solid var(--border-subtle);
+  background: rgba(17, 24, 54, 0.9);
+  color: var(--text-primary);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Inventory + Compact Dependency Toggle */
+.hud-subbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  pointer-events: auto;
+}
+
+.inventory-strip {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  background: rgba(7, 11, 28, 0.76);
+  border: 1px solid rgba(255, 179, 0, 0.22);
+  font-size: 0.74rem;
+}
+
+.inv-key-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: rgba(255, 179, 0, 0.16);
+  border: 1px solid rgba(255, 179, 0, 0.5);
+  color: var(--gold-highlight);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.7rem;
+}
+
