@@ -1,0 +1,40 @@
+{
+  "project": "G0015 - KEY CHAIN",
+  "artDirection": {
+    "style": "Ancient-futuristic obsidian vault with luminous circuit conduits and crisp 2.5D bevelled silhouettes",
+    "palette": {
+      "void": "#060A18",
+      "atmosphere": "#111836",
+      "violetDepth": "#1D154A",
+      "cyanActive": "#00E5FF",
+      "emeraldUnlocked": "#00E676",
+      "amberKey": "#FFB300",
+      "goldHighlight": "#FFD54F",
+      "coralHazard": "#FF4D6D",
+      "magentaLock": "#E040FB",
+      "softWhite": "#F4F7FF"
+    },
+    "logicalViewport": "450x800 (9:16 portrait)",
+    "rendering": "HTML5 Canvas 2D with DPR scaling + crisp SVG UI iconography"
+  },
+  "assets": [
+    {
+      "id": "keykeeper-rig",
+      "kind": "procedural-canvas-rig",
+      "dimensions": "38x46 logical px",
+      "pivot": "bottom-center",
+      "animations": ["idle", "walk", "run", "collect", "unlock", "wrongKey", "damage", "victory", "defeat"],
+      "source": { "kind": "original-authored", "license": "MIT" },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "icon-key-amber",
+      "path": "assets/icons/key-amber.svg",
+      "kind": "svg-icon",
+      "dimensions": "64x64",
+      "source": { "kind": "original-authored", "license": "MIT" },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "icon-lock-magenta",
+      "path": "assets/icons/lock-magenta.svg",
