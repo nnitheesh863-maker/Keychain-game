@@ -52,3 +52,56 @@ class SocketService {
 
     for (const evt of [
       "player:online",
+      "leaderboard:update",
+      "score:updated",
+      "level:completed",
+    ]) {
+      this.socket.on(evt, (payload) => this._dispatch(evt, payload));
+    }
+
+    return this.socket;
+  }
+
+  emit(event, payload) {
+    if (this.socket && this.connected) {
+      this.socket.emit(event, payload);
+      return true;
+    }
+    return false;
+  }
+
+  subscribeLeaderboard() {
+    this.emit("leaderboard:subscribe", {});
+  }
+
+  submitLevelComplete(payload) {
+    this.emit("level:complete", payload);
+    this.emit("score:submit", payload);
+  }
+
+  on(event, fn) {
+    if (!this.listeners.has(event)) {
+      this.listeners.set(event, new Set());
+    }
+    this.listeners.get(event).add(fn);
+    return () => this.listeners.get(event)?.delete(fn);
+  }
+
+  _dispatch(event, payload) {
+    const set = this.listeners.get(event);
+    if (!set) return;
+    for (const fn of set) {
+      fn(payload);
+    }
+  }
+
+  disconnect() {
+    if (this.socket) {
+      this.socket.disconnect();
+      this.socket = null;
+      this.connected = false;
+    }
+  }
+}
+
+export const socketService = new SocketService();
