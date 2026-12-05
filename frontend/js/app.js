@@ -181,3 +181,186 @@ function initGamePage() {
 async function initLeaderboardPage() {
   const tbody = document.getElementById("leaderboardBody");
   const statusPill = document.getElementById("liveStatusPill");
+  const onlineCountEl = document.getElementById("onlinePlayersCount");
+
+  const renderRows = (rows) => {
+    if (!tbody) return;
+    if (!rows || rows.length === 0) {
+      tbody.innerHTML =
+        '<tr><td colspan="4" style="text-align:center;color:var(--text-secondary)">No vault records yet. Clear a level to claim #1!</td></tr>';
+      return;
+    }
+    tbody.innerHTML = rows
+      .map(
+        (row, idx) => `
+      <tr>
+        <td><span class="rank-pill ${idx < 3 ? `rank-${idx + 1}` : ""}">${idx + 1}</span></td>
+        <td><strong>${escapeHtml(row.username)}</strong></td>
+        <td>Vault 0${Number(row.highestLevel) || 1}</td>
+        <td class="tabular" style="color:var(--gold-highlight);font-weight:700">${Number(row.totalScore) || 0}</td>
+      </tr>
+    `,
+      )
+      .join("");
+  };
+
+  const health = await checkBackendHealth();
+  if (!health.online) {
+    if (statusPill) {
+      statusPill.className = "status-pill offline";
+      statusPill.innerHTML = '<span class="dot"></span><span>Offline Snapshot</span>';
+    }
+    const local = progressService.getLocalProgress();
+    const player = authService.getCachedPlayer();
+    renderRows([
+      {
+        username: `${player.username} (Local)`,
+        highestLevel: local.highestLevel,
+        totalScore: local.totalScore,
+      },
+    ]);
+    return;
+  }
+
+  try {
+    const res = await apiRequest("/leaderboard/top");
+    renderRows(res.data?.leaderboard || []);
+  } catch {
+    renderRows([]);
+  }
+
+  const player = authService.getCachedPlayer();
+  socketService.connect({ username: player.username });
+  socketService.on("connection", ({ connected }) => {
+    if (statusPill) {
+      statusPill.className = `status-pill ${connected ? "online" : "offline"}`;
+      statusPill.innerHTML = `<span class="dot"></span><span>${connected ? "Live Socket.IO Sync" : "REST Sync"}</span>`;
+    }
+    if (connected) socketService.subscribeLeaderboard();
+  });
+  socketService.on("player:online", (data) => {
+    if (onlineCountEl && typeof data?.count === "number") {
+      onlineCountEl.textContent = `${data.count} Online`;
+    }
+  });
+  socketService.on("leaderboard:update", (data) => {
+    if (Array.isArray(data?.leaderboard)) {
+      renderRows(data.leaderboard);
+    }
+  });
+}
+
+async function initProfilePage() {
+  const authPanel = document.getElementById("authFormsPanel");
+  const profilePanel = document.getElementById("signedInProfilePanel");
+  const msgEl = document.getElementById("profileFeedback");
+  const historyBody = document.getElementById("historyBody");
+
+  const showMsg = (text, kind) => {
+    if (!msgEl) return;
+    msgEl.textContent = text;
+    msgEl.className = `feedback-msg show ${kind}`;
+  };
+
+  const renderHistory = (items) => {
+    if (!historyBody) return;
+    if (!items || items.length === 0) {
+      historyBody.innerHTML =
+        '<tr><td colspan="4" style="color:var(--text-secondary)">No completed vault runs recorded yet.</td></tr>';
+      return;
+    }
+    historyBody.innerHTML = items
+      .slice(0, 10)
+      .map(
+        (r) => `
+      <tr>
+        <td>Level ${r.levelId}</td>
+        <td class="tabular">${r.score}</td>
+        <td class="tabular">${Number(r.completionTime).toFixed(1)}s</td>
+        <td style="color:var(--gold-highlight)">${"★".repeat(r.stars || 1)}</td>
+      </tr>
+    `,
+      )
+      .join("");
+  };
+
+  const refreshView = async () => {
+    const authed = authService.isAuthenticated();
+    if (!authed) {
+      authPanel.style.display = "grid";
+      profilePanel.style.display = "none";
+      renderHistory(progressService.getLocalHistory());
+      return;
+    }
+
+    const me = await authService.fetchMe();
+    if (!me) {
+      authPanel.style.display = "grid";
+      profilePanel.style.display = "none";
+      renderHistory(progressService.getLocalHistory());
+      return;
+    }
+
+    authPanel.style.display = "none";
+    profilePanel.style.display = "flex";
+    document.getElementById("profileUsernameDisplay").textContent = me.username;
+    document.getElementById("profileEmailDisplay").textContent = me.email;
+    document.getElementById("editUsernameInput").value = me.username;
+
+    try {
+      const histRes = await apiRequest("/results/history");
+      renderHistory(histRes.data?.results || []);
+    } catch {
+      renderHistory(progressService.getLocalHistory());
+    }
+  };
+
+  document.getElementById("loginForm")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    try {
+      const email = document.getElementById("loginEmail").value.trim();
+      const password = document.getElementById("loginPassword").value;
+      await authService.login({ email, password });
+      await progressService.syncFromServer();
+      showMsg("Signed in! Vault progress synced.", "success");
+      await refreshView();
+    } catch (err) {
+      showMsg(err.message || "Sign-in failed.", "error");
+    }
+  });
+
+  document.getElementById("registerForm")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    try {
+      const username = document.getElementById("regUsername").value.trim();
+      const email = document.getElementById("regEmail").value.trim();
+      const password = document.getElementById("regPassword").value;
+      await authService.register({ username, email, password });
+      await progressService.syncFromServer();
+      showMsg("Explorer profile created!", "success");
+      await refreshView();
+    } catch (err) {
+      showMsg(err.message || "Registration failed.", "error");
+    }
+  });
+
+  document.getElementById("updateProfileForm")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    try {
+      const username = document.getElementById("editUsernameInput").value.trim();
+      await authService.updateProfile({ username });
+      showMsg("Callsign updated.", "success");
+      await refreshView();
+    } catch (err) {
+      showMsg(err.message || "Could not update profile.", "error");
+    }
+  });
+
+  document.getElementById("logoutBtn")?.addEventListener("click", () => {
+    authService.logout();
+    showMsg("Signed out. Switched to local guest profile.", "success");
+    refreshView();
+  });
+
+  await refreshView();
+}
