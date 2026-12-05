@@ -122,3 +122,127 @@ export class MainMenu {
   }
 
   _bindAudioButtons() {
+    const sfxBtn = document.getElementById("toggleSfxBtn");
+    const musicBtn = document.getElementById("toggleMusicBtn");
+    const modalSfx = document.getElementById("modalSfxToggle");
+    const modalMusic = document.getElementById("modalMusicToggle");
+
+    const sync = () => {
+      if (sfxBtn) sfxBtn.textContent = `SFX: ${sharedAudio.sfxEnabled ? "On" : "Off"}`;
+      if (musicBtn) musicBtn.textContent = `Music: ${sharedAudio.musicEnabled ? "On" : "Off"}`;
+      if (modalSfx) modalSfx.textContent = `Sound Effects: ${sharedAudio.sfxEnabled ? "On" : "Off"}`;
+      if (modalMusic) modalMusic.textContent = `Vault Synth Music: ${sharedAudio.musicEnabled ? "On" : "Off"}`;
+    };
+    sync();
+
+    const toggleSfx = () => {
+      sharedAudio.setSfx(!sharedAudio.sfxEnabled);
+      sharedAudio.playButton();
+      sync();
+    };
+    const toggleMusic = () => {
+      sharedAudio.setMusic(!sharedAudio.musicEnabled);
+      sharedAudio.playButton();
+      sync();
+    };
+
+    sfxBtn?.addEventListener("click", toggleSfx);
+    modalSfx?.addEventListener("click", toggleSfx);
+    musicBtn?.addEventListener("click", toggleMusic);
+    modalMusic?.addEventListener("click", toggleMusic);
+  }
+
+  _bindModals() {
+    const howModal = document.getElementById("howToPlayModal");
+    const settingsModal = document.getElementById("settingsModal");
+
+    const openModal = (modal) => {
+      sharedAudio.playButton();
+      modal?.classList.add("open");
+      modal?.querySelector("button")?.focus();
+    };
+    const closeModal = (modal) => {
+      modal?.classList.remove("open");
+    };
+
+    document.getElementById("howToPlayBtn")?.addEventListener("click", () => openModal(howModal));
+    document.getElementById("settingsBtn")?.addEventListener("click", () => openModal(settingsModal));
+
+    document.querySelectorAll("[data-close-modal]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        sharedAudio.playButton();
+        closeModal(btn.closest(".modal-backdrop"));
+      });
+    });
+
+    [howModal, settingsModal].forEach((m) => {
+      m?.addEventListener("click", (e) => {
+        if (e.target === m) closeModal(m);
+      });
+    });
+
+    document.getElementById("resetLocalProgressBtn")?.addEventListener("click", () => {
+      sharedAudio.playButton();
+      this.progress = progressService.saveLocalProgress({
+        selectedLevel: 1,
+        unlockedLevels: [1],
+        completedLevels: [],
+        highestLevel: 1,
+        totalScore: 0,
+        bestScores: {},
+        bestStars: {},
+      });
+      this._renderProfileSummary();
+      this._renderLevels();
+      closeModal(settingsModal);
+    });
+  }
+
+  _initAmbientCanvas() {
+    const canvas = document.getElementById("ambientBgCanvas");
+    if (!canvas) return;
+    const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+    if (reduced) return;
+
+    const ctx = canvas.getContext("2d");
+    const nodes = Array.from({ length: 28 }, () => ({
+      x: Math.random() * window.innerWidth,
+      y: Math.random() * window.innerHeight,
+      vx: (Math.random() - 0.5) * 18,
+      vy: -8 - Math.random() * 16,
+      r: 1.5 + Math.random() * 2,
+    }));
+
+    const resize = () => {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    };
+    resize();
+    window.addEventListener("resize", resize);
+
+    let last = performance.now();
+    const tick = (now) => {
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      for (const n of nodes) {
+        n.x += n.vx * dt;
+        n.y += n.vy * dt;
+        if (n.y < -10) {
+          n.y = canvas.height + 10;
+          n.x = Math.random() * canvas.width;
+        }
+        if (n.x < 0) n.x = canvas.width;
+        if (n.x > canvas.width) n.x = 0;
+
+        ctx.fillStyle = "rgba(0, 229, 255, 0.35)";
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      window.requestAnimationFrame(tick);
+    };
+    window.requestAnimationFrame(tick);
+  }
+}
