@@ -64,3 +64,68 @@ async function submitResult(playerId, payload) {
   progress.bestStars.set(key, Math.max(prevStars, payload.stars));
 
   if (!progress.completedLevels.includes(payload.levelId)) {
+    progress.completedLevels.push(payload.levelId);
+    progress.completedLevels.sort((a, b) => a - b);
+  }
+  const nextLevel = Math.min(5, payload.levelId + 1);
+  if (!progress.unlockedLevels.includes(nextLevel)) {
+    progress.unlockedLevels.push(nextLevel);
+    progress.unlockedLevels.sort((a, b) => a - b);
+  }
+  progress.highestLevel = Math.max(progress.highestLevel, nextLevel);
+
+  let totalScore = 0;
+  for (const val of progress.bestScores.values()) {
+    totalScore += val;
+  }
+  progress.totalScore = totalScore;
+  await progress.save();
+
+  await Leaderboard.findOneAndUpdate(
+    { playerId },
+    {
+      $set: {
+        username: player.username,
+        totalScore: progress.totalScore,
+        highestLevel: progress.highestLevel,
+      },
+    },
+    { upsert: true, new: true },
+  );
+
+  return {
+    result: {
+      id: result._id.toString(),
+      levelId: result.levelId,
+      score: result.score,
+      completionTime: result.completionTime,
+      stars: result.stars,
+      keysCollected: result.keysCollected,
+      completedAt: result.completedAt,
+    },
+    progress: formatProgress(progress),
+  };
+}
+
+async function getHistory(playerId, limit = 20) {
+  const capped = Math.min(50, Math.max(1, Number(limit) || 20));
+  const results = await LevelResult.find({ playerId })
+    .sort({ completedAt: -1 })
+    .limit(capped)
+    .lean();
+
+  return results.map((r) => ({
+    id: r._id.toString(),
+    levelId: r.levelId,
+    score: r.score,
+    completionTime: r.completionTime,
+    stars: r.stars,
+    keysCollected: r.keysCollected,
+    completedAt: r.completedAt,
+  }));
+}
+
+module.exports = {
+  submitResult,
+  getHistory,
+};
