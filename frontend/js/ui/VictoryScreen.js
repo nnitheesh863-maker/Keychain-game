@@ -51,3 +51,55 @@ export class VictoryScreen {
         this.el.nextBtn.onclick = () => {
           sharedAudio.playButton();
           this.hide();
+          handlers.onNextLevel(result.levelId + 1);
+        };
+      }
+    }
+
+    if (this.el.replayBtn) {
+      this.el.replayBtn.onclick = () => {
+        sharedAudio.playButton();
+        this.hide();
+        handlers.onReplay();
+      };
+    }
+
+    if (this.el.menuBtn) {
+      this.el.menuBtn.onclick = () => {
+        sharedAudio.playButton();
+        handlers.onMenu();
+      };
+    }
+
+    this.overlayEl?.classList.add("active");
+    this.el.nextBtn?.focus();
+  }
+
+  _animateScore(targetScore) {
+    if (!this.el.score) return;
+    if (this.scoreAnimRaf) {
+      window.cancelAnimationFrame(this.scoreAnimRaf);
+    }
+    const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+    if (reduced) {
+      this.el.score.textContent = `${targetScore}`;
+      return;
+    }
+
+    const start = performance.now();
+    const duration = 650;
+    const step = (now) => {
+      const p = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - p, 3);
+      this.el.score.textContent = `${Math.round(targetScore * eased)}`;
+      if (p < 1) {
+        this.scoreAnimRaf = window.requestAnimationFrame(step);
+      }
+    };
+    this.scoreAnimRaf = window.requestAnimationFrame(step);
+  }
+
+  hide() {
+    this.overlayEl?.classList.remove("active");
+  }
+}
