@@ -61,3 +61,65 @@ function registerLeaderboardSocket(io, socket, onlinePlayers) {
     } catch {
       socket.emit("leaderboard:update", { leaderboard: [] });
     }
+  });
+
+  socket.on("level:complete", (rawPayload = {}) => {
+    if (!allowEvent()) return;
+    const parsed = scoreSubmitSchema.safeParse(rawPayload);
+    if (!parsed.success) return;
+
+    const meta = getLevelMeta(parsed.data.levelId);
+    if (!meta || parsed.data.score > computeMaxScoreForLevel(meta)) return;
+
+    const player = onlinePlayers.get(socket.id);
+    io.emit("level:completed", {
+      username: socket.user?.username || player?.username || "Guest Explorer",
+      levelId: parsed.data.levelId,
+      score: parsed.data.score,
+    });
+  });
+
+  socket.on("score:submit", async (rawPayload = {}) => {
+    if (!allowEvent()) return;
+    const parsed = scoreSubmitSchema.safeParse(rawPayload);
+    if (!parsed.success) {
+      socket.emit("score:updated", { ok: false, message: "Invalid score payload" });
+      return;
+    }
+
+    const meta = getLevelMeta(parsed.data.levelId);
+    if (!meta || parsed.data.score > computeMaxScoreForLevel(meta)) {
+      socket.emit("score:updated", { ok: false, message: "Score exceeds level bounds" });
+      return;
+    }
+
+    // Only authenticated sockets persist directly through socket; guest broadcasts stay ephemeral
+    if (socket.user?.playerId) {
+      try {
+        await resultsService.submitResult(socket.user.playerId, {
+          levelId: parsed.data.levelId,
+          score: parsed.data.score,
+          completionTime: parsed.data.completionTime,
+          stars: parsed.data.stars || 1,
+          keysCollected: parsed.data.keysCollected || meta.keyCount,
+        });
+      } catch {
+        // REST /api/results may already have recorded this exact run; ignore duplicate validation errors
+      }
+    }
+
+    try {
+      const leaderboard = await leaderboardService.getTopLeaderboard(10);
+      io.to("leaderboard").emit("leaderboard:update", { leaderboard });
+      socket.emit("score:updated", {
+        ok: true,
+        levelId: parsed.data.levelId,
+        score: parsed.data.score,
+      });
+    } catch {
+      socket.emit("score:updated", { ok: false });
+    }
+  });
+}
+
+module.exports = { registerLeaderboardSocket };
