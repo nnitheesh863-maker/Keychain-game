@@ -32,7 +32,7 @@ export class GameEngine {
     this.input = new InputManager();
     this.collision = new CollisionSystem(CONFIG.LOGICAL_WIDTH, CONFIG.LOGICAL_HEIGHT);
     this.camera = new Camera();
-    this.particles = new ParticleSystem(220, CONFIG.LOGICAL_WIDTH, CONFIG.LOGICAL_HEIGHT);
+    this.particles = new ParticleSystem(260, CONFIG.LOGICAL_WIDTH, CONFIG.LOGICAL_HEIGHT);
     this.animations = new AnimationManager();
     this.player = new Player();
     this.renderer = new Renderer(canvas, CONFIG.LOGICAL_WIDTH, CONFIG.LOGICAL_HEIGHT);

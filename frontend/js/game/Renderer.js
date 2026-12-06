@@ -11,6 +11,8 @@ export class Renderer {
     this.worldWidth = worldWidth;
     this.worldHeight = worldHeight;
     this.dpr = 1;
+    this.staticCanvas = null;
+    this.cachedLevelKey = null;
     this.resize();
   }
 
@@ -20,6 +22,7 @@ export class Renderer {
     this.canvas.width = Math.round(this.worldWidth * dpr);
     this.canvas.height = Math.round(this.worldHeight * dpr);
     this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    this.cachedLevelKey = null;
   }
 
   render(scene) {
@@ -38,19 +41,29 @@ export class Renderer {
       timeElapsed,
     } = scene;
 
+    this._ensureStaticCache(level);
+
     ctx.save();
     ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     ctx.clearRect(0, 0, this.worldWidth, this.worldHeight);
     ctx.translate(camera.offsetX, camera.offsetY);
 
-    this._drawBackdrop(ctx, level, timeElapsed);
-    this._drawChasmsAndBridges(ctx, doorManager, timeElapsed);
+    if (this.staticCanvas) {
+      ctx.drawImage(this.staticCanvas, 0, 0, this.worldWidth, this.worldHeight);
+    } else {
+      this._drawBackdrop(ctx, level, timeElapsed);
+    }
+
+    this._drawVolumetricLightShafts(ctx, level, timeElapsed);
+    this._drawChasmsAndBridges(ctx, level, keyManager, lockManager, doorManager, dependencyEngine, timeElapsed);
     this._drawDependencyTraces(ctx, level, keyManager, lockManager, doorManager, dependencyEngine, timeElapsed);
     this._drawCollapsingTiles(ctx, hazardManager);
-    this._drawWalls(ctx, level.walls);
-    this._drawDoors(ctx, doorManager);
+    if (!this.staticCanvas) {
+      this._drawWalls(ctx, level.walls);
+    }
+    this._drawDoors(ctx, doorManager, keyManager, lockManager, dependencyEngine, timeElapsed);
     this._drawExit(ctx, doorManager.exit, dependencyEngine, timeElapsed);
-    this._drawLocks(ctx, lockManager, dependencyEngine, timeElapsed);
+    this._drawLocks(ctx, lockManager, doorManager, dependencyEngine, timeElapsed);
     this._drawKeys(ctx, keyManager, dependencyEngine, timeElapsed);
     this._drawHazards(ctx, hazardManager, timeElapsed);
     this._drawKeykeeper(ctx, player, timeElapsed);
@@ -61,34 +74,128 @@ export class Renderer {
     ctx.restore();
   }
 
+  _ensureStaticCache(level) {
+    if (typeof document === "undefined" || !level) return;
+    const key = `${level.id}_${this.dpr}`;
+    if (this.cachedLevelKey === key && this.staticCanvas) return;
+
+    const off = document.createElement("canvas");
+    off.width = Math.round(this.worldWidth * this.dpr);
+    off.height = Math.round(this.worldHeight * this.dpr);
+    const octx = off.getContext("2d");
+    octx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+
+    this._drawBackdrop(octx, level, 0);
+    this._drawWalls(octx, level.walls);
+
+    this.staticCanvas = off;
+    this.cachedLevelKey = key;
+  }
+
   _drawBackdrop(ctx, level, time) {
     const theme = level.theme || {};
     const bgGrad = ctx.createLinearGradient(0, 0, 0, this.worldHeight);
-    bgGrad.addColorStop(0, theme.topColor || "#070D24");
-    bgGrad.addColorStop(0.5, theme.midColor || "#111836");
+    bgGrad.addColorStop(0, theme.topColor || "#050B1D");
+    bgGrad.addColorStop(0.45, theme.midColor || "#0F1D40");
     bgGrad.addColorStop(1, theme.bottomColor || "#060A18");
     ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, this.worldWidth, this.worldHeight);
 
-    // Subtle parallax energy rings in background depth
+    // Distant cosmic nebula glow bands
+    const nebula = ctx.createRadialGradient(225, 290, 20, 225, 320, 320);
+    nebula.addColorStop(0, "rgba(72, 130, 230, 0.22)");
+    nebula.addColorStop(0.55, "rgba(29, 21, 74, 0.18)");
+    nebula.addColorStop(1, "rgba(0, 0, 0, 0)");
+    ctx.fillStyle = nebula;
+    ctx.fillRect(0, 0, this.worldWidth, this.worldHeight);
+
+    // 3 Layers of faceted geometric vault monolith spires (low-poly mountain aesthetic)
+    const spireLayers = [
+      {
+        leftColor: "#142447",
+        rightColor: "#0B152D",
+        rimColor: "rgba(140, 185, 255, 0.16)",
+        peaks: [
+          [10, 420, 75, 135, 148, 420],
+          [125, 430, 205, 110, 290, 430],
+          [265, 425, 355, 140, 445, 425],
+        ],
+      },
+      {
+        leftColor: "#253D6E",
+        rightColor: "#132244",
+        rimColor: "rgba(180, 220, 255, 0.24)",
+        peaks: [
+          [-20, 560, 58, 225, 140, 560],
+          [98, 575, 185, 195, 272, 575],
+          [225, 565, 315, 235, 405, 565],
+          [345, 575, 420, 255, 475, 575],
+        ],
+      },
+      {
+        leftColor: "#334F87",
+        rightColor: "#192B52",
+        rimColor: "rgba(210, 236, 255, 0.28)",
+        peaks: [
+          [25, 760, 105, 445, 190, 760],
+          [185, 770, 275, 465, 365, 770],
+          [310, 775, 395, 485, 468, 775],
+        ],
+      },
+    ];
+
+    for (const layer of spireLayers) {
+      ctx.save();
+      ctx.globalAlpha = 0.55;
+      for (const [x1, y1, px, py, x2, y2] of layer.peaks) {
+        // Left lit facet
+        ctx.fillStyle = layer.leftColor;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(px, py);
+        ctx.lineTo(px, y1);
+        ctx.closePath();
+        ctx.fill();
+
+        // Right shadowed facet
+        ctx.fillStyle = layer.rightColor;
+        ctx.beginPath();
+        ctx.moveTo(px, py);
+        ctx.lineTo(x2, y2);
+        ctx.lineTo(px, y2);
+        ctx.closePath();
+        ctx.fill();
+
+        // Crisp ridge highlight
+        ctx.strokeStyle = layer.rimColor;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(px, py);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // Subtle concentric vault energy rings
     ctx.save();
     ctx.strokeStyle = theme.accent || PALETTE.CYAN;
-    ctx.globalAlpha = 0.06;
-    ctx.lineWidth = 1.5;
+    ctx.globalAlpha = 0.075;
+    ctx.lineWidth = 1.4;
     const cx = this.worldWidth * 0.5;
     const cy = this.worldHeight * 0.45;
-    for (let i = 1; i <= 3; i++) {
+    for (let i = 1; i <= 4; i++) {
       ctx.beginPath();
-      ctx.arc(cx, cy, 90 * i + Math.sin(time * 0.6 + i) * 4, 0, Math.PI * 2);
+      ctx.arc(cx, cy, 78 * i + Math.sin(time * 0.6 + i) * 3, 0, Math.PI * 2);
       ctx.stroke();
     }
     ctx.restore();
 
-    // Metallic floor panel grid
+    // Metallic floor deck plates & corner rivets
     ctx.save();
-    ctx.strokeStyle = "rgba(0, 229, 255, 0.055)";
-    ctx.lineWidth = 1;
     const step = 45;
+    ctx.strokeStyle = "rgba(0, 229, 255, 0.065)";
+    ctx.lineWidth = 1;
     for (let x = step; x < this.worldWidth; x += step) {
       ctx.beginPath();
       ctx.moveTo(x, 18);
@@ -101,14 +208,125 @@ export class Renderer {
       ctx.lineTo(this.worldWidth - 18, y);
       ctx.stroke();
     }
+    ctx.fillStyle = "rgba(180, 225, 255, 0.14)";
+    for (let x = step; x < this.worldWidth; x += step) {
+      for (let y = step * 2; y < this.worldHeight - 20; y += step) {
+        ctx.fillRect(x - 1, y - 1, 2, 2);
+      }
+    }
     ctx.restore();
 
     // Outer vault perimeter frame
     ctx.save();
-    ctx.strokeStyle = "rgba(0, 229, 255, 0.32)";
+    ctx.strokeStyle = "rgba(0, 229, 255, 0.36)";
     ctx.lineWidth = 2;
     ctx.strokeRect(14, 14, this.worldWidth - 28, this.worldHeight - 28);
     ctx.restore();
+  }
+
+  _drawVolumetricLightShafts(ctx, level, time) {
+    ctx.save();
+    const shafts = [
+      { topX: 85, botX: 25, topW: 55, botW: 135, alpha: 0.08 + Math.sin(time * 0.9) * 0.02 },
+      { topX: 245, botX: 195, topW: 70, botW: 165, alpha: 0.095 + Math.cos(time * 0.7) * 0.02 },
+      { topX: 375, botX: 330, topW: 50, botW: 125, alpha: 0.075 + Math.sin(time * 1.1 + 1.4) * 0.02 },
+    ];
+
+    for (const s of shafts) {
+      const grad = ctx.createLinearGradient(s.topX, 80, s.botX, this.worldHeight);
+      grad.addColorStop(0, `rgba(185, 225, 255, ${s.alpha * 1.3})`);
+      grad.addColorStop(0.55, `rgba(0, 229, 255, ${s.alpha * 0.65})`);
+      grad.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = grad;
+
+      ctx.beginPath();
+      ctx.moveTo(s.topX - s.topW * 0.5, 70);
+      ctx.lineTo(s.topX + s.topW * 0.5, 70);
+      ctx.lineTo(s.botX + s.botW * 0.5, this.worldHeight);
+      ctx.lineTo(s.botX - s.botW * 0.5, this.worldHeight);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  _drawPathCreatorWheel(ctx, x, y, radius, angle, stateColor, active, label = null) {
+    ctx.save();
+    ctx.translate(x, y);
+
+    // Outer volumetric wheel glow
+    const halo = ctx.createRadialGradient(0, 0, radius * 0.3, 0, 0, radius + 12);
+    halo.addColorStop(0, `${stateColor}55`);
+    halo.addColorStop(1, "rgba(0, 0, 0, 0)");
+    ctx.fillStyle = halo;
+    ctx.beginPath();
+    ctx.arc(0, 0, radius + 12, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.rotate(angle);
+
+    // Gear teeth around perimeter
+    const teeth = Math.max(8, Math.round(radius * 0.65));
+    ctx.fillStyle = "#16213E";
+    ctx.strokeStyle = stateColor;
+    ctx.lineWidth = 1.6;
+    for (let i = 0; i < teeth; i++) {
+      const a = (Math.PI * 2 * i) / teeth;
+      ctx.save();
+      ctx.rotate(a);
+      ctx.fillRect(-2.1, -radius - 3.2, 4.2, 4.2);
+      ctx.strokeRect(-2.1, -radius - 3.2, 4.2, 4.2);
+      ctx.restore();
+    }
+
+    // Main outer rim
+    ctx.strokeStyle = stateColor;
+    ctx.lineWidth = Math.max(2.6, radius * 0.22);
+    ctx.beginPath();
+    ctx.arc(0, 0, radius - 1.5, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Inner bevel ring
+    ctx.strokeStyle = active ? "#F4F7FF" : "rgba(220, 200, 255, 0.45)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.arc(0, 0, radius - 3.8, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // 4 sculpted spokes
+    ctx.strokeStyle = stateColor;
+    ctx.lineWidth = Math.max(2, radius * 0.16);
+    for (let i = 0; i < 4; i++) {
+      const a = (Math.PI / 2) * i;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(Math.cos(a) * (radius - 2), Math.sin(a) * (radius - 2));
+      ctx.stroke();
+    }
+
+    // Metallic bronze/gold center axle hub
+    const hubGrad = ctx.createRadialGradient(-1, -1, 1, 0, 0, radius * 0.34);
+    hubGrad.addColorStop(0, "#FFE89E");
+    hubGrad.addColorStop(0.6, "#B98838");
+    hubGrad.addColorStop(1, "#3B2B14");
+    ctx.fillStyle = hubGrad;
+    ctx.beginPath();
+    ctx.arc(0, 0, Math.max(4, radius * 0.32), 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "#0A1024";
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+
+    ctx.restore();
+
+    if (label) {
+      ctx.save();
+      ctx.fillStyle = "#E8F1FF";
+      ctx.font = "700 8.5px 'Space Grotesk', sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(label, x, y + radius + 12);
+      ctx.restore();
+    }
   }
 
   _drawDependencyTraces(ctx, level, keyManager, lockManager, doorManager, dep, time) {
@@ -128,14 +346,14 @@ export class Renderer {
         const nodeDone = dep.isCompleted(node.id);
 
         ctx.save();
-        ctx.lineWidth = reqDone ? 2.4 : 1.5;
+        ctx.lineWidth = reqDone ? 2.6 : 1.6;
         ctx.strokeStyle = nodeDone
-          ? "rgba(0, 230, 118, 0.42)"
+          ? "rgba(0, 230, 118, 0.48)"
           : reqDone
-            ? "rgba(0, 229, 255, 0.5)"
-            : "rgba(224, 64, 251, 0.24)";
+            ? "rgba(0, 229, 255, 0.56)"
+            : "rgba(210, 150, 255, 0.28)";
         ctx.setLineDash(reqDone ? [] : [6, 6]);
-        ctx.lineDashOffset = -time * 22;
+        ctx.lineDashOffset = -time * 24;
 
         ctx.beginPath();
         ctx.moveTo(from.x, from.y);
@@ -149,46 +367,114 @@ export class Renderer {
     }
   }
 
-  _drawChasmsAndBridges(ctx, doorManager, time) {
+  _drawChasmsAndBridges(ctx, level, keyManager, lockManager, doorManager, dep, time) {
+    const posMap = new Map();
+    for (const k of keyManager.keys) posMap.set(k.id, { x: k.x, y: k.y });
+    for (const l of lockManager.locks) posMap.set(l.id, { x: l.x, y: l.y });
+
     for (const b of doorManager.bridges) {
-      // Dark chasm floor trench
+      const stateColor = b.active ? PALETTE.CYAN : "#C89BFF";
+      const wheelSpin = b.active ? time * 2.1 : time * 0.35;
+
       ctx.save();
-      ctx.fillStyle = "#03050E";
+      // Deep abyssal chasm trench with inner rim shadows
+      const abyssGrad = ctx.createLinearGradient(b.x, b.y, b.x, b.y + b.h);
+      abyssGrad.addColorStop(0, "#02040B");
+      abyssGrad.addColorStop(0.5, "#071024");
+      abyssGrad.addColorStop(1, "#02040B");
+      ctx.fillStyle = abyssGrad;
       ctx.fillRect(b.x, b.y, b.w, b.h);
-      ctx.strokeStyle = b.active
-        ? "rgba(0, 229, 255, 0.7)"
-        : "rgba(224, 64, 251, 0.45)";
-      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = b.active ? "rgba(0, 229, 255, 0.72)" : "rgba(200, 155, 255, 0.5)";
+      ctx.lineWidth = 1.6;
       ctx.strokeRect(b.x, b.y, b.w, b.h);
+
+      // Dual catenary suspension cables spanning across pylons
+      const leftPylonX = b.x - 4;
+      const rightPylonX = b.x + b.w + 4;
+      const sag = b.active ? 2 : 11;
+      ctx.strokeStyle = b.active ? PALETTE.CYAN : "rgba(180, 195, 225, 0.55)";
+      ctx.lineWidth = b.active ? 2.2 : 1.5;
+      for (const cableOffset of [6, b.h - 6]) {
+        const cy = b.y + cableOffset;
+        ctx.beginPath();
+        ctx.moveTo(leftPylonX, cy);
+        ctx.quadraticCurveTo(b.x + b.w * 0.5, cy + sag, rightPylonX, cy);
+        ctx.stroke();
+      }
 
       if (b.active) {
         const p = b.activationProgress;
         const bridgeW = b.w * p;
         const grad = ctx.createLinearGradient(b.x, b.y, b.x + b.w, b.y + b.h);
-        grad.addColorStop(0, "rgba(0, 229, 255, 0.35)");
-        grad.addColorStop(0.5, "rgba(0, 230, 118, 0.45)");
-        grad.addColorStop(1, "rgba(0, 229, 255, 0.35)");
+        grad.addColorStop(0, "rgba(0, 229, 255, 0.42)");
+        grad.addColorStop(0.5, "rgba(0, 230, 118, 0.52)");
+        grad.addColorStop(1, "rgba(0, 229, 255, 0.42)");
         ctx.fillStyle = grad;
         ctx.fillRect(b.x + (b.w - bridgeW) * 0.5, b.y + 3, bridgeW, b.h - 6);
 
-        // Energy rails
-        ctx.strokeStyle = PALETTE.CYAN;
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(b.x + 2, b.y + 4);
-        ctx.lineTo(b.x + b.w - 2, b.y + 4);
-        ctx.moveTo(b.x + 2, b.y + b.h - 4);
-        ctx.lineTo(b.x + b.w - 2, b.y + b.h - 4);
-        ctx.stroke();
+        // Energy deck slats
+        ctx.strokeStyle = "rgba(244, 247, 255, 0.35)";
+        ctx.lineWidth = 1.2;
+        for (let sx = b.x + 8; sx < b.x + bridgeW - 4; sx += 10) {
+          ctx.beginPath();
+          ctx.moveTo(sx, b.y + 5);
+          ctx.lineTo(sx, b.y + b.h - 5);
+          ctx.stroke();
+        }
       } else {
-        // Inactive chasm warning stripes
-        ctx.fillStyle = `rgba(224, 64, 251, ${0.12 + Math.sin(time * 3) * 0.04})`;
+        ctx.fillStyle = `rgba(200, 155, 255, ${0.11 + Math.sin(time * 3) * 0.04})`;
         ctx.fillRect(b.x + 2, b.y + 2, b.w - 4, b.h - 4);
-        ctx.fillStyle = "#E7B4FF";
-        ctx.font = "600 10px 'Space Grotesk', sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText("ENERGY BRIDGE OFFLINE", b.x + b.w / 2, b.y + b.h / 2 + 3);
       }
+
+      // Twin stone-titanium bridge pylons with glowing white-cyan beacons
+      for (const px of [leftPylonX - 6, rightPylonX - 6]) {
+        ctx.fillStyle = "#162242";
+        ctx.strokeStyle = "#5B78AD";
+        ctx.lineWidth = 1.4;
+        ctx.fillRect(px, b.y - 6, 12, b.h + 12);
+        ctx.strokeRect(px, b.y - 6, 12, b.h + 12);
+
+        // Glowing orb beacon atop pylon
+        ctx.fillStyle = b.active ? "#C4FAFF" : "#DDE8FF";
+        ctx.beginPath();
+        ctx.arc(px + 6, b.y - 8, 3.6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Visible Path Creator Winch Wheel + Overhead Drive Gear linked by tension cable
+      const wheelX = Math.max(42, b.x - 24);
+      const wheelY = b.y + b.h * 0.5;
+      const macroGearX = Math.min(this.worldWidth - 44, b.x + b.w + 26);
+      const macroGearY = Math.max(108, b.y - 24);
+
+      // Drive belt linking Path Creator Winch Wheel to Macro Gear
+      ctx.strokeStyle = b.active ? "rgba(0, 229, 255, 0.72)" : "rgba(200, 155, 255, 0.5)";
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(wheelX, wheelY);
+      ctx.lineTo(macroGearX, macroGearY);
+      ctx.stroke();
+
+      // Link cable from activating key/lock to Path Creator Winch Wheel
+      if (b.activatedBy && posMap.has(b.activatedBy)) {
+        const src = posMap.get(b.activatedBy);
+        ctx.save();
+        ctx.strokeStyle = b.active ? "rgba(0, 230, 118, 0.65)" : "rgba(200, 155, 255, 0.38)";
+        ctx.lineWidth = 1.6;
+        ctx.setLineDash([5, 5]);
+        ctx.lineDashOffset = -time * 20;
+        ctx.beginPath();
+        ctx.moveTo(src.x, src.y);
+        ctx.lineTo(wheelX, wheelY);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Large 2.5D Dark-Titanium Drive Gear Wheel
+      this._drawPathCreatorWheel(ctx, macroGearX, macroGearY, 22, -wheelSpin * 0.65, b.active ? PALETTE.CYAN : "#6D85B8", b.active);
+      // Glowing Primary Path Creator Wheel on left pylon
+      this._drawPathCreatorWheel(ctx, wheelX, wheelY, 15, wheelSpin, stateColor, b.active, b.active ? "PATH ON" : "WHEEL");
+
       ctx.restore();
     }
   }
@@ -198,19 +484,20 @@ export class Renderer {
       if (h.type !== "collapsing_tile") continue;
       ctx.save();
       if (h.tileState === "solid") {
-        ctx.fillStyle = "rgba(38, 52, 102, 0.72)";
-        ctx.strokeStyle = "rgba(0, 229, 255, 0.4)";
-        ctx.lineWidth = 1.5;
+        ctx.fillStyle = "rgba(42, 62, 118, 0.8)";
+        ctx.strokeStyle = "rgba(155, 205, 255, 0.55)";
+        ctx.lineWidth = 1.6;
         ctx.fillRect(h.x, h.y, h.w, h.h);
         ctx.strokeRect(h.x, h.y, h.w, h.h);
+        ctx.fillStyle = "rgba(220, 240, 255, 0.2)";
+        ctx.fillRect(h.x + 2, h.y + 2, h.w - 4, 4);
       } else if (h.tileState === "cracking") {
         const shake = Math.sin(h.stateTimer * 42) * 1.8;
-        ctx.fillStyle = "rgba(255, 179, 0, 0.28)";
+        ctx.fillStyle = "rgba(255, 179, 0, 0.34)";
         ctx.strokeStyle = PALETTE.CORAL;
         ctx.lineWidth = 2;
         ctx.fillRect(h.x + shake, h.y, h.w, h.h);
         ctx.strokeRect(h.x + shake, h.y, h.w, h.h);
-        // Crack lines
         ctx.beginPath();
         ctx.moveTo(h.x + 4, h.y + 4);
         ctx.lineTo(h.x + h.w * 0.55, h.y + h.h * 0.5);
@@ -218,7 +505,7 @@ export class Renderer {
         ctx.stroke();
       } else {
         ctx.fillStyle = "#03050C";
-        ctx.strokeStyle = "rgba(255, 77, 109, 0.55)";
+        ctx.strokeStyle = "rgba(255, 77, 109, 0.65)";
         ctx.setLineDash([4, 4]);
         ctx.fillRect(h.x, h.y, h.w, h.h);
         ctx.strokeRect(h.x, h.y, h.w, h.h);
@@ -230,30 +517,68 @@ export class Renderer {
   _drawWalls(ctx, walls = []) {
     for (const w of walls) {
       ctx.save();
-      // 2.5D Drop shadow
-      ctx.fillStyle = "rgba(2, 4, 12, 0.58)";
-      ctx.fillRect(w.x + 3, w.y + 5, w.w, w.h);
+      // Deep 2.5D cast shadow
+      ctx.fillStyle = "rgba(2, 4, 12, 0.68)";
+      ctx.fillRect(w.x + 4, w.y + 6, w.w, w.h);
 
+      // Base obsidian-slate masonry fill
       const grad = ctx.createLinearGradient(w.x, w.y, w.x, w.y + w.h);
-      grad.addColorStop(0, "#243263");
-      grad.addColorStop(1, "#121A3B");
+      grad.addColorStop(0, "#23335E");
+      grad.addColorStop(1, "#0E1733");
       ctx.fillStyle = grad;
       ctx.fillRect(w.x, w.y, w.w, w.h);
 
-      // Top bevel highlight
-      ctx.fillStyle = "rgba(130, 175, 255, 0.16)";
-      ctx.fillRect(w.x, w.y, w.w, Math.min(4, w.h));
+      // Staggered stone-titanium masonry brick courses clipped inside wall rect
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(w.x, w.y, w.w, w.h);
+      ctx.clip();
 
-      ctx.strokeStyle = "rgba(0, 229, 255, 0.34)";
+      const brickH = 9;
+      const brickW = 22;
+      let row = 0;
+      for (let by = w.y; by < w.y + w.h; by += brickH) {
+        const offset = (row % 2) * (brickW * 0.5);
+        for (let bx = w.x - offset; bx < w.x + w.w; bx += brickW) {
+          const shade = ((row * 7 + Math.round(bx)) % 3);
+          ctx.fillStyle =
+            shade === 0
+              ? "rgba(255, 255, 255, 0.05)"
+              : shade === 1
+                ? "rgba(0, 0, 0, 0.16)"
+                : "rgba(90, 140, 220, 0.07)";
+          ctx.fillRect(bx + 1, by + 1, brickW - 2, brickH - 2);
+        }
+        row++;
+      }
+      ctx.restore();
+
+      // Frosty brushed-titanium top ledge cap (matching screenshot platform caps)
+      const capH = Math.min(5, Math.max(3, w.h * 0.25));
+      const capGrad = ctx.createLinearGradient(w.x, w.y, w.x, w.y + capH);
+      capGrad.addColorStop(0, "#DCEBFF");
+      capGrad.addColorStop(1, "#7296C4");
+      ctx.fillStyle = capGrad;
+      ctx.fillRect(w.x, w.y, w.w, capH);
+
+      ctx.strokeStyle = "rgba(0, 229, 255, 0.36)";
       ctx.lineWidth = 1.2;
       ctx.strokeRect(w.x, w.y, w.w, w.h);
       ctx.restore();
     }
   }
 
-  _drawDoors(ctx, doorManager) {
+  _drawDoors(ctx, doorManager, keyManager, lockManager, dep, time) {
     for (const d of doorManager.doors) {
       const slide = d.openProgress;
+      const color = d.open ? PALETTE.EMERALD : "#D396FF";
+
+      // Always render visible Door Path Creator Wheel anchored at door hinge
+      const wheelX = d.x + d.w + 14 <= this.worldWidth - 22 ? d.x + d.w + 14 : Math.max(28, d.x - 14);
+      const wheelY = d.y + d.h * 0.5;
+      const spin = d.open ? time * 2.8 : time * 0.4;
+      this._drawPathCreatorWheel(ctx, wheelX, wheelY, 11, spin, color, d.open);
+
       if (slide >= 0.99) continue;
 
       ctx.save();
@@ -263,7 +588,7 @@ export class Renderer {
 
       if (horizontal) {
         const half = (d.w / 2) * (1 - slide);
-        ctx.fillStyle = d.isHiddenWall ? "#1C254D" : "#25174B";
+        ctx.fillStyle = d.isHiddenWall ? "#1D2A4F" : "#27184E";
         ctx.strokeStyle = d.open ? PALETTE.EMERALD : PALETTE.MAGENTA;
         ctx.lineWidth = 2;
         ctx.fillRect(d.x, d.y, half, d.h);
@@ -272,7 +597,7 @@ export class Renderer {
         ctx.strokeRect(d.x + d.w - half, d.y, half, d.h);
       } else {
         const half = (d.h / 2) * (1 - slide);
-        ctx.fillStyle = d.isHiddenWall ? "#1C254D" : "#25174B";
+        ctx.fillStyle = d.isHiddenWall ? "#1D2A4F" : "#27184E";
         ctx.strokeStyle = d.open ? PALETTE.EMERALD : PALETTE.MAGENTA;
         ctx.lineWidth = 2;
         ctx.fillRect(d.x, d.y, d.w, half);
@@ -294,16 +619,16 @@ export class Renderer {
     ctx.translate(exit.x, exit.y);
 
     // Outer glow aura
-    const aura = ctx.createRadialGradient(0, 0, 4, 0, 0, exit.radius + 16);
-    aura.addColorStop(0, unlocked ? "rgba(0, 230, 118, 0.42)" : "rgba(224, 64, 251, 0.22)");
+    const aura = ctx.createRadialGradient(0, 0, 4, 0, 0, exit.radius + 20);
+    aura.addColorStop(0, unlocked ? "rgba(0, 230, 118, 0.48)" : "rgba(224, 64, 251, 0.24)");
     aura.addColorStop(1, "rgba(0, 0, 0, 0)");
     ctx.fillStyle = aura;
     ctx.beginPath();
-    ctx.arc(0, 0, exit.radius + 16, 0, Math.PI * 2);
+    ctx.arc(0, 0, exit.radius + 20, 0, Math.PI * 2);
     ctx.fill();
 
     // Rotating portal ring
-    ctx.rotate(time * (unlocked ? 1.6 : 0.4));
+    ctx.rotate(time * (unlocked ? 1.8 : 0.45));
     ctx.strokeStyle = color;
     ctx.lineWidth = 3;
     ctx.setLineDash([10, 6]);
@@ -313,10 +638,21 @@ export class Renderer {
     ctx.setLineDash([]);
 
     // Core pad
-    ctx.rotate(-time * (unlocked ? 1.6 : 0.4));
-    ctx.fillStyle = unlocked ? "rgba(0, 230, 118, 0.22)" : "rgba(29, 21, 74, 0.85)";
+    ctx.rotate(-time * (unlocked ? 1.8 : 0.45));
+    ctx.fillStyle = unlocked ? "rgba(0, 230, 118, 0.25)" : "rgba(29, 21, 74, 0.88)";
     ctx.beginPath();
     ctx.arc(0, 0, exit.radius - 6, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Floating golden-emerald Diamond Beacon above portal
+    const diamondY = -exit.radius - 10 + Math.sin(time * 3) * 2.5;
+    ctx.fillStyle = unlocked ? PALETTE.GOLD : "#B985FF";
+    ctx.beginPath();
+    ctx.moveTo(0, diamondY - 7);
+    ctx.lineTo(5.5, diamondY);
+    ctx.lineTo(0, diamondY + 7);
+    ctx.lineTo(-5.5, diamondY);
+    ctx.closePath();
     ctx.fill();
 
     ctx.fillStyle = PALETTE.WHITE;
@@ -326,11 +662,10 @@ export class Renderer {
     ctx.restore();
   }
 
-  _drawLocks(ctx, lockManager, dep, time) {
+  _drawLocks(ctx, lockManager, doorManager, dep, time) {
     for (const lock of lockManager.locks) {
       const state = dep.getNodeState(lock.id);
-      if (state === NODE_STATES.HIDDEN) continue;
-
+      const isHidden = state === NODE_STATES.HIDDEN;
       const isAvailable = state === NODE_STATES.AVAILABLE;
       const isDone = state === NODE_STATES.COMPLETED;
       const isWrong = lock.wrongFlash > 0;
@@ -340,34 +675,30 @@ export class Renderer {
           ? PALETTE.EMERALD
           : isAvailable
             ? PALETTE.CYAN
-            : PALETTE.MAGENTA;
+            : isHidden
+              ? "#7E6BA8"
+              : "#D48CFF";
+
+      // Always render the Path Creator Wheel behind every lock/power node so every solve's wheel is visible!
+      const wheelSpin = isDone ? time * 2.4 : isAvailable ? time * 1.15 : time * 0.3;
+      this._drawPathCreatorWheel(ctx, lock.x, lock.y, lock.radius + 7, wheelSpin, color, isDone || isAvailable);
 
       ctx.save();
       ctx.translate(lock.x, lock.y);
 
-      // Base glow
-      const glow = ctx.createRadialGradient(0, 0, 4, 0, 0, lock.radius + 12);
-      glow.addColorStop(0, `${color}44`);
-      glow.addColorStop(1, "rgba(0,0,0,0)");
-      ctx.fillStyle = glow;
-      ctx.beginPath();
-      ctx.arc(0, 0, lock.radius + 12, 0, Math.PI * 2);
-      ctx.fill();
-
       // Shape based on mechanism kind
-      ctx.fillStyle = "#101736";
+      ctx.fillStyle = "#0F1736";
       ctx.strokeStyle = color;
       ctx.lineWidth = 2.4;
 
       if (lock.kind === "power_node" || lock.kind === "energy_core") {
-        // Octagonal power node
         ctx.rotate(time * (isAvailable ? 1.1 : 0.3));
         ctx.beginPath();
         const sides = 6;
         for (let i = 0; i < sides; i++) {
           const a = (Math.PI * 2 * i) / sides;
-          const px = Math.cos(a) * lock.radius;
-          const py = Math.sin(a) * lock.radius;
+          const px = Math.cos(a) * (lock.radius - 2);
+          const py = Math.sin(a) * (lock.radius - 2);
           if (i === 0) ctx.moveTo(px, py);
           else ctx.lineTo(px, py);
         }
@@ -375,32 +706,29 @@ export class Renderer {
         ctx.fill();
         ctx.stroke();
       } else {
-        // Rounded padlock / security terminal housing
-        const r = lock.radius;
+        const r = lock.radius - 2;
         ctx.beginPath();
         ctx.roundRect(-r * 0.85, -r * 0.72, r * 1.7, r * 1.5, 6);
         ctx.fill();
         ctx.stroke();
 
-        // Shackle
         ctx.beginPath();
         const lift = isDone ? -5 : 0;
         ctx.arc(0, -r * 0.7 + lift, r * 0.45, Math.PI, 0);
         ctx.stroke();
       }
 
-      // Label below
       ctx.rotate(0);
       ctx.fillStyle = PALETTE.WHITE;
       ctx.font = "700 9px 'Space Grotesk', sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText(lock.label, 0, lock.radius + 13);
+      ctx.fillText(lock.label, 0, lock.radius + 17);
 
       if (lock.nearby && !isDone) {
         ctx.strokeStyle = PALETTE.WHITE;
         ctx.lineWidth = 1.4;
         ctx.beginPath();
-        ctx.arc(0, 0, lock.radius + 6 + Math.sin(time * 6) * 2, 0, Math.PI * 2);
+        ctx.arc(0, 0, lock.radius + 10 + Math.sin(time * 6) * 2, 0, Math.PI * 2);
         ctx.stroke();
       }
 

@@ -3,7 +3,7 @@
 // ============================================================
 
 export class ParticleSystem {
-  constructor(maxParticles = 220, worldW = 450, worldH = 800) {
+  constructor(maxParticles = 260, worldW = 450, worldH = 800) {
     this.pool = [];
     this.worldW = worldW;
     this.worldH = worldH;
@@ -23,10 +23,10 @@ export class ParticleSystem {
       });
     }
 
-    this.seedAmbient(28);
+    this.seedAmbient(58);
   }
 
-  seedAmbient(count = 28) {
+  seedAmbient(count = 58) {
     for (let i = 0; i < count; i++) {
       const p = this._acquire();
       if (!p) break;
@@ -34,12 +34,13 @@ export class ParticleSystem {
       p.ambient = true;
       p.x = Math.random() * this.worldW;
       p.y = Math.random() * this.worldH;
-      p.vx = (Math.random() - 0.5) * 10;
-      p.vy = -8 - Math.random() * 14;
+      p.vx = (Math.random() - 0.5) * 14;
+      p.vy = 6 + Math.random() * 14;
       p.maxLife = 4 + Math.random() * 5;
       p.life = Math.random() * p.maxLife;
-      p.size = 1.2 + Math.random() * 1.8;
-      p.color = Math.random() > 0.4 ? "#00E5FF" : "#9E7BFF";
+      p.size = 1.0 + Math.random() * 2.1;
+      const roll = Math.random();
+      p.color = roll > 0.5 ? "#DCEEFF" : roll > 0.2 ? "#00E5FF" : "#FFD54F";
     }
   }
 
